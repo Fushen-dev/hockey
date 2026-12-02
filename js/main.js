@@ -1,3 +1,4 @@
+import { mountPreview } from './preview.js';
 import { NHL_TEAMS, TM, customPro, state } from './data.js';
 import { playSfx } from './audio.js';
 import {
@@ -24,6 +25,7 @@ const MENU = [
   ['Playoff Bracket', 'Stanley Cup Run', 'Compete in a 16-team elimination tournament to win the Championship Cup.', 'season'],
   ['Shootout', '1v1 Breakaways', 'Go head-to-head against top NHL goalies in a 5-round penalty shot duel.', 'shootout'],
   ['NHL Rosters', '32 Franchises', 'Inspect real NHL lineups, overalls, speeds, and live NHL API roster updates.', 'rosters'],
+  ['Multiplayer', 'Head-to-Head', 'Online 1v1 lobby status and the server setup required for remote matches.', 'multiplayer'],
   ['Build Hub', 'Lightbox Project', 'View the Backlit Lightbox circuit, 3D-printed frame, and laser-engraved panel notes.', 'project']
 ];
 
@@ -86,6 +88,7 @@ $('pills').innerHTML = [
   ['Customizer', 'custom'],
   ['Playoffs', 'season'],
   ['Rosters', 'rosters'],
+  ['Multiplayer', 'multiplayer'],
   ['Build', 'project']
 ]
   .map(p => `<button data-v="${p[1]}">${p[0]}</button>`)
@@ -273,6 +276,9 @@ function syncCustomUI() {
   customPro.tape = $('cTape').value;
   customPro.visor = $('cVisor').value;
   customPro.gear = $('cGear').value;
+  customPro.jersey = $('cJersey').value;
+  customPro.helm = $('cHelm').value;
+  customPro.pants = $('cPants').value;
   customPro.spd = parseInt($('cSpd').value, 10);
   $('vSpd').textContent = customPro.spd;
   customPro.sht = parseInt($('cSht').value, 10);
@@ -283,7 +289,7 @@ function syncCustomUI() {
   $('vHnd').textContent = customPro.hnd;
 }
 
-['cName', 'cNum', 'cHand', 'cHeight', 'cBuild', 'cStick', 'cTape', 'cVisor', 'cGear', 'cSpd', 'cSht', 'cChk', 'cHnd'].forEach(
+['cName', 'cNum', 'cHand', 'cHeight', 'cBuild', 'cStick', 'cTape', 'cVisor', 'cGear', 'cJersey', 'cHelm', 'cPants', 'cSpd', 'cSht', 'cChk', 'cHnd'].forEach(
   id => $(id).addEventListener('input', syncCustomUI)
 );
 
@@ -516,3 +522,25 @@ setGameplayCallbacks({
 drawMenu();
 $('selPuck').onchange = e => { state.puck = e.target.value; };
 $('selInd').onchange = e => { state.ind = parseFloat(e.target.value); };
+
+/* ---------- 3D PLAYER PREVIEWS (menu hero + customizer dummy) ---------- */
+const previewArgs = () => ({ team: TM[state.home], info: { name: customPro.name, num: customPro.num, pos: 'C' }, custom: customPro, away: false });
+mountPreview($('menuPlayer'), previewArgs, { sway: true });
+mountPreview($('custPlayer'), previewArgs, { drag: true });
+
+/* ---------- GAMEPAD (left stick skate · A shoot · X pass · B saucer · Y fight · LB/RB deke · LT sprint/block · RT backhand) ---------- */
+const PAD = [[0, ' '], [2, 'f'], [1, 'r'], [3, 'g'], [4, 'q'], [5, 'e'], [6, 'shift'], [7, 'b'], [8, 'tab'], [9, 'p']];
+const padDown = {};
+let padActive = false;
+(function pollPad() {
+  requestAnimationFrame(pollPad);
+  const gp = (navigator.getGamepads ? [...navigator.getGamepads()] : []).find(Boolean);
+  if (!gp) return;
+  const dz = v => (Math.abs(v) > 0.2 ? v : 0);
+  const x = dz(gp.axes[0]), z = dz(gp.axes[1]);
+  if (x || z) { setJoyVec(x, z); padActive = true; } else if (padActive) { setJoyVec(0, 0); padActive = false; }
+  PAD.forEach(([i, key]) => {
+    const dn = !!(gp.buttons[i] && gp.buttons[i].pressed);
+    if (dn !== !!padDown[i]) { padDown[i] = dn; window.dispatchEvent(new KeyboardEvent(dn ? 'keydown' : 'keyup', { key })); }
+  });
+})();
