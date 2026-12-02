@@ -1058,6 +1058,15 @@ select {
 #lower.on{display:flex}
 .lt{background:rgba(6,15,34,.92);border:1px solid rgba(255,255,255,.25);font:italic 800 .95rem var(--disp);display:flex;flex-direction:column;padding:6px 12px;gap:2px;text-transform:uppercase}
 .lt b{color:var(--accent)}
+.hero-card{position:relative;isolation:isolate;overflow:hidden}
+#menuPlayer{position:absolute;right:-4%;bottom:0;width:46%;height:100%;pointer-events:none;z-index:-1}
+.hero-card p,.hero-stats{max-width:56%}
+.cust-view{min-height:430px;display:flex;flex-direction:column}
+#custPlayer{width:100%;flex:1;min-height:380px;cursor:grab;touch-action:none}
+#fightHud{position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:6;display:none;gap:12px;align-items:center;width:min(560px,90%);font:800 .9rem var(--disp);color:#fff}
+#fightHud.on{display:flex}
+.fbar{flex:1;height:14px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.3)}
+.fbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff4d4d,#ffc82e)}
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -1086,7 +1095,7 @@ select {
         <div class="list" id="list" role="menu"></div>
       </div>
       <div class="hero-card">
-        <span class="hero-tag" id="heroTag">Play Now</span>
+        <canvas id="menuPlayer"></canvas><span class="hero-tag" id="heroTag">Play Now</span>
         <h1 class="d" id="ct">Play Now</h1>
         <p id="cd">Drop into full 5v5 broadcast hockey on an expanded NHL-proportioned rink with real rosters, pro sticks &amp; gear, USA Hockey rules, 2 referees, fighting, and instant goal replays.</p>
         <div class="hero-stats" id="heroStats">
@@ -1253,6 +1262,9 @@ select {
               <option value="#ffd166">Bauer HyperLite · Gold Mirror Visor</option>
             </select>
           </div>
+          <div class="cust-row"><label>Jersey</label><select id="cJersey"><option value="">Team Colors</option><option value="#f2f5f8">Away White</option><option value="#11151c">Blackout</option><option value="#c8202f">Crimson</option><option value="#1b4fa0">Royal Blue</option><option value="#f2c324">Gold</option></select></div>
+          <div class="cust-row"><label>Helmet Shell</label><select id="cHelm"><option value="">Team Color</option><option value="#11151c">Matte Black</option><option value="#f2f5f8">White</option><option value="#f2c324">Gold</option><option value="#c8202f">Red</option></select></div>
+          <div class="cust-row"><label>Pants</label><select id="cPants"><option value="">Pro Navy</option><option value="#11151c">Black</option><option value="#f2f5f8">White</option><option value="#5a1d23">Maroon</option></select></div>
           <div class="cust-row"><label>Gloves &amp; Skates</label>
             <select id="cGear">
               <option value="team">Bauer Vapor HyperLite · Team Colors</option>
@@ -1269,6 +1281,7 @@ select {
           <div class="cust-row"><label>Puck Control &amp; Deking <span id="vHnd">99</span></label><input type="range" id="cHnd" min="75" max="99" value="99"></div>
           <p class="status" style="margin-top:4px">Your custom Be A Pro skater centers the Home team's 1st line in all game modes.</p>
         </div>
+        <div class="cust-card cust-view"><h3>Dummy Preview · drag to rotate</h3><canvas id="custPlayer"></canvas></div>
       </div>
     </section>
 
@@ -1278,6 +1291,7 @@ select {
         <div id="bug"></div>
         <div id="replayBadge">INSTANT REPLAY · 0.65x</div>
         <div id="lower"></div>
+        <div id="fightHud"><span>YOU</span><div class="fbar"><i id="fh1"></i></div><div class="fbar"><i id="fh2"></i></div><span>CPU</span></div>
         <div id="commBox"><b>PXP</b><span id="commText">Welcome to tonight's broadcast!</span></div>
         <div id="playerHud">
           <div class="ph-name"><b id="phName">#97 MCDAVID</b><span id="phPos">C</span></div>
@@ -1307,7 +1321,7 @@ select {
       </div>
       <div class="controls-bar">
         <div class="keys">
-          <kbd>WASD</kbd>/<kbd>Arrows</kbd> Skate · <kbd>Shift</kbd> Hustle · <kbd>Space</kbd> (Hold) Slap Shot / Hit · <kbd>F</kbd> Pass / Poke / Punch · <kbd>Q</kbd>/<kbd>E</kbd> Deke · <kbd>B</kbd> (Hold) Backhand · <kbd>R</kbd> Saucer Pass · <kbd>G</kbd> Drop Gloves / Fight · <kbd>Tab</kbd> Switch · <kbd>P</kbd> Pause
+          <kbd>WASD</kbd>/<kbd>Arrows</kbd> Skate · <kbd>Mouse</kbd> Aim shot target · <kbd>Space</kbd> (Hold) Charge / Release Shoot · <kbd>Alt</kbd> Lift shot · <kbd>Shift</kbd> Hustle / Block · <kbd>F</kbd> Pass / Poke / Punch · <kbd>Q</kbd>/<kbd>E</kbd> Deke · <kbd>B</kbd> (Hold) Backhand · <kbd>R</kbd> Saucer Pass · <kbd>G</kbd> Drop Gloves · in a fight: <kbd>Space</kbd> Haymaker <kbd>F</kbd> Jab <kbd>Shift</kbd> Block · Gamepad supported · <kbd>Tab</kbd> Switch · <kbd>P</kbd> Pause
         </div>
         <div style="display:flex;gap:6px">
           <button class="icon-btn" id="btnCamCycle">Cam: Broadcast</button>
@@ -1315,6 +1329,17 @@ select {
         </div>
       </div>
       <p class="status" id="gameStatus">3D rink ready. Win the opening faceoff!</p>
+    </section>
+
+    <!-- ONLINE HEAD-TO-HEAD STATUS -->
+    <section class="view" id="v-multiplayer">
+      <h2 class="t d">Head-to-Head Multiplayer</h2>
+      <div class="cust-card" style="max-width:760px">
+        <h3>Online Matchmaking</h3>
+        <p>Online play needs a live signaling / relay service so two browsers can discover each other and exchange game inputs. This project currently runs as a single-player browser game; no multiplayer server credentials or endpoint were included in the uploaded project.</p>
+        <p class="status">Multiplayer status: Offline · Server not configured</p>
+        <p>Once a WebSocket or WebRTC signaling backend is deployed, the game can add private room codes, invites, ready checks, and synchronized 1v1 matches.</p>
+      </div>
     </section>
 
     <!-- LIGHTBOX PROJECT HUB -->
