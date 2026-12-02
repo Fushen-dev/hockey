@@ -116,7 +116,10 @@ export const customPro = {
   spd: 98,
   sht: 95,
   chk: 88,
-  hnd: 99
+  hnd: 99,
+  jersey: '',
+  helm: '',
+  pants: ''
 };
 
 export const state = {
