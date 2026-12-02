@@ -67,20 +67,21 @@ export function playSfx(type) {
     o.start(now);
     o.stop(now + 0.34);
   } else if (type === 'horn') {
-    [138.59, 174.61, 207.65].forEach(freq => {
-      const o = actx.createOscillator();
-      const g = actx.createGain();
-      o.type = 'sawtooth';
+    // Original arena-style multi-tone goal horn (not a sampled NHL team recording).
+    const chord = [110, 138.59, 164.81, 220];
+    chord.forEach((freq, i) => {
+      const o = actx.createOscillator(), g = actx.createGain(), lp = actx.createBiquadFilter();
+      o.type = i === 0 ? 'sawtooth' : 'triangle';
       o.frequency.setValueAtTime(freq, now);
-      g.gain.setValueAtTime(0.14, now);
-      g.gain.setValueAtTime(0.14, now + 1.1);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 1.65);
-      o.connect(g);
-      g.connect(actx.destination);
-      o.start(now);
-      o.stop(now + 1.7);
+      o.frequency.setValueAtTime(freq * 1.012, now + 0.18);
+      lp.type = 'lowpass'; lp.frequency.value = 900;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(i === 0 ? 0.16 : 0.09, now + 0.12);
+      g.gain.setValueAtTime(i === 0 ? 0.16 : 0.09, now + 2.45);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 3.15);
+      o.connect(lp); lp.connect(g); g.connect(actx.destination);
+      o.start(now); o.stop(now + 3.2);
     });
-  }
 }
 
 export function speakComm(text, priority = false) {
