@@ -88,6 +88,7 @@ export function togglePause() {
 }
 
 export function stopGame() {
+  if (game && game.removeAimPointer) game.removeAimPointer();
   cancelAnimationFrame(raf);
   stopAmbience();
   raf = 0;
@@ -149,7 +150,10 @@ export function startGame() {
     fightCooldown: 0,
     mode: state.mode,
     diff: state.diff,
-    crowdExcite: 0
+    crowdExcite: 0,
+    aimPoint: new THREE.Vector3(17.0, 0.08, 0),
+    aimHasPointer: false,
+    introTimer: 5.5
   };
 
   // Player & Pass Target Ring Indicators
@@ -186,6 +190,29 @@ export function startGame() {
   }
   game.ring.scale.setScalar(state.ind); game.passRing.scale.setScalar(state.ind);
   startAmbience();
+  // Shot-aim guide: line to the exact point you'll shoot at + target ring on the net
+  const al = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: '#39ff14' }));
+  al.frustumCulled = false; al.userData.gameObject = true; engine.scene.add(al); game.aimLine = al;
+  const am = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.36, 24), new THREE.MeshBasicMaterial({ color: '#39ff14', side: THREE.DoubleSide }));
+  am.rotation.x = -Math.PI / 2; am.userData.gameObject = true; engine.scene.add(am); game.aimMark = am;
+  // Mouse aiming: project the pointer onto the ice plane, then use that point as the shot target.
+  const aimCanvas = engine.renderer.domElement;
+  const aimRay = new THREE.Raycaster();
+  const aimNdc = new THREE.Vector2();
+  const icePlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const aimHit = new THREE.Vector3();
+  const onAimPointer = ev => {
+    if (!game || !game.human || game.carrier !== game.human || game.fight) return;
+    const rect = aimCanvas.getBoundingClientRect();
+    aimNdc.set(((ev.clientX - rect.left) / rect.width) * 2 - 1, -((ev.clientY - rect.top) / rect.height) * 2 + 1);
+    aimRay.setFromCamera(aimNdc, engine.camera);
+    if (aimRay.ray.intersectPlane(icePlane, aimHit)) {
+      game.aimPoint.set(THREE.MathUtils.clamp(aimHit.x, -18.8, 18.8), 0.08, THREE.MathUtils.clamp(aimHit.z, -9.1, 9.1));
+      game.aimHasPointer = true;
+    }
+  };
+  aimCanvas.addEventListener('pointermove', onAimPointer);
+  game.removeAimPointer = () => aimCanvas.removeEventListener('pointermove', onAimPointer);
 
   if (isShootout) {
     const info = {
@@ -387,11 +414,14 @@ export function startFight() {
     p2: opp,
     hp1: 100,
     hp2: 100,
+    stamina1: 100,
+    stamina2: 100,
     punch1: 0,
     punch2: 0,
     hitFlash1: 0,
     hitFlash2: 0,
     aiTimer: 0.55,
+    aiBlock: 0,
     ended: false
   };
   game.crowdExcite = 1.6;
@@ -404,20 +434,31 @@ export function startFight() {
   speakComm(`Gloves are dropped! ${p.userData.info.name} and ${opp.userData.info.name} square off!`, true);
 }
 
-function throwPunch(attacker, defender) {
+function throwPunch(attacker, defender, heavy = false) {
   if (!game || !game.fight || game.fight.ended) return;
   const f = game.fight;
   const isP1 = attacker === f.p1;
+  const distance = attacker.position.distanceTo(defender.position);
+  if (distance > 2.25) return; // punches must connect at close range
   if (isP1) {
     if (f.punch1 > 0.05) return;
-    f.punch1 = 0.32;
+    const cost = heavy ? 24 : 9;
+    if (f.stamina1 < cost) return;
+    f.stamina1 -= cost;
+    f.punch1 = heavy ? 0.52 : 0.25;
   } else {
     if (f.punch2 > 0.05) return;
-    f.punch2 = 0.32;
+    f.stamina2 = Math.max(0, f.stamina2 - (heavy ? 20 : 8));
+    f.punch2 = heavy ? 0.52 : 0.25;
   }
 
   attacker.rotation.y = Math.atan2(defender.position.x - attacker.position.x, defender.position.z - attacker.position.z);
-  const dmg = isP1 ? 15 + attacker.userData.info.chk * 0.12 : 12 * diffMult();
+  const blocked = isP1 ? f.aiBlock > 0 : !!keys.shift;
+  let dmg = (isP1 ? 9 + attacker.userData.info.chk * 0.08 : 7 * diffMult()) * (heavy ? 1.7 : 1);
+  const defenderMoving = defender.userData.vel.length() > 1.4;
+  const dodged = defenderMoving && !blocked;
+  if (blocked) dmg *= 0.16;
+  else if (dodged) dmg *= 0.48;
   if (isP1) {
     f.hp2 = Math.max(0, f.hp2 - dmg);
     f.hitFlash2 = 0.2;
@@ -426,10 +467,10 @@ function throwPunch(attacker, defender) {
     f.hitFlash1 = 0.2;
   }
 
-  const knock = defender.position.clone().sub(attacker.position).setY(0).normalize().multiplyScalar(2.4);
+  const knock = defender.position.clone().sub(attacker.position).setY(0).normalize().multiplyScalar(blocked ? 0.35 : dodged ? 0.8 : heavy ? 3.8 : 1.8);
   defender.userData.vel.copy(knock);
-  playSfx('hit');
-  spawnParticles(defender.position, '#ff4d4d', 8);
+  playSfx(blocked ? 'post' : 'hit');
+  spawnParticles(defender.position, blocked ? '#9edcf4' : dodged ? '#58c8ff' : '#ff4d4d', blocked || dodged ? 4 : 8);
   game.crowdExcite = Math.min(1.8, game.crowdExcite + 0.35);
 
   if (f.hp1 <= 0 || f.hp2 <= 0) {
@@ -504,7 +545,7 @@ function applyBodyCheck(checker, opp) {
 export function triggerShoot(power = 1) {
   if (!game || game.over || game.paused) return;
   if (game.fight) {
-    throwPunch(game.fight.p1, game.fight.p2);
+    throwPunch(game.fight.p1, game.fight.p2, true);
     return;
   }
 
@@ -517,15 +558,16 @@ export function triggerShoot(power = 1) {
     const back = !!keys.b;
     const kind = isOneTimer ? 'ONE-TIMER' : back ? 'BACKHAND' : power < 0.28 ? 'SNAPSHOT' : power < 0.62 ? 'WRIST SHOT' : 'SLAP SHOT';
     const spd = (15.5 + power * 11.5) * (isOneTimer ? 1.25 : 1) * (back ? 0.85 : 1);
-    const dirX = 17.45 - p.position.x;
-    const aimZ = state.cam === 'chase'
-      ? Math.max(-1, Math.min(1, (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) + joyVec.x))
-      : (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
-    const targetZ = aimZ !== 0 ? aimZ * 0.72 : (Math.random() - 0.5) * 1.2;
-    const vec = new THREE.Vector3(dirX, 0, targetZ - p.position.z).normalize();
-
+    const keyboardAim = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
+    const target = game.aimHasPointer
+      ? game.aimPoint.clone()
+      : new THREE.Vector3(17.45, 0.08, p.position.z + keyboardAim * 5.5);
+    // Aim toward the selected point, with a slight lead and controllable elevation.
+    const vec = new THREE.Vector3(target.x - p.position.x, 0, target.z - p.position.z).normalize();
+    game.puck.position.set(p.position.x + vec.x * 0.62, 0.08, p.position.z + vec.z * 0.62);
     game.puckVel.copy(vec.multiplyScalar(spd));
-    game.puckVel.y = isOneTimer ? 2.2 : 1.2 + power * 1.5;
+    const lift = keys.alt ? 3.8 : (1.0 + power * 1.9);
+    game.puckVel.y = isOneTimer ? 2.4 : lift;
     game.sog[0]++;
     game.lastTouch = p;
     game.shotOriginX = p.position.x;
@@ -629,6 +671,22 @@ export function switchSkater() {
 /* ---------- IRL HOCKEY STRATEGY AI ---------- */
 function updateAI(dt) {
   const mult = diffMult();
+  // Opening-player-intro lighting sequence. The arena strobes fade into normal broadcast lighting.
+  if (game.introTimer > 0) {
+    game.introTimer = Math.max(0, game.introTimer - dt);
+    const elapsed = 5.5 - game.introTimer;
+    if (engine.entranceLights) engine.entranceLights.forEach((light, i) => {
+      const pulse = Math.max(0, Math.sin(elapsed * 8.5 + i * 1.55));
+      light.intensity = game.introTimer > 1.1 ? pulse * 3.2 : game.introTimer * 0.6;
+      light.color.setHSL((elapsed * 0.11 + i * 0.23) % 1, 0.9, 0.58);
+      light.target.position.x = Math.sin(elapsed * 0.8 + i) * 8;
+      light.target.position.z = Math.cos(elapsed * 0.7 + i) * 4;
+    });
+    if (engine.iceWash) engine.iceWash.intensity = Math.max(0, Math.sin(elapsed * 5)) * 0.65;
+  } else if (engine.entranceLights) {
+    engine.entranceLights.forEach(light => { light.intensity = 0; });
+    if (engine.iceWash) engine.iceWash.intensity = 0;
+  }
   const puckPos = game.puck.position;
   const car = game.carrier;
 
@@ -785,12 +843,28 @@ function updateAI(dt) {
 function updateGame(dt) {
   if (!game || game.over || game.paused) return;
   const mult = diffMult();
+  // Opening-player-intro lighting sequence. The arena strobes fade into normal broadcast lighting.
+  if (game.introTimer > 0) {
+    game.introTimer = Math.max(0, game.introTimer - dt);
+    const elapsed = 5.5 - game.introTimer;
+    if (engine.entranceLights) engine.entranceLights.forEach((light, i) => {
+      const pulse = Math.max(0, Math.sin(elapsed * 8.5 + i * 1.55));
+      light.intensity = game.introTimer > 1.1 ? pulse * 3.2 : game.introTimer * 0.6;
+      light.color.setHSL((elapsed * 0.11 + i * 0.23) % 1, 0.9, 0.58);
+      light.target.position.x = Math.sin(elapsed * 0.8 + i) * 8;
+      light.target.position.z = Math.cos(elapsed * 0.7 + i) * 4;
+    });
+    if (engine.iceWash) engine.iceWash.intensity = Math.max(0, Math.sin(elapsed * 5)) * 0.65;
+  } else if (engine.entranceLights) {
+    engine.entranceLights.forEach(light => { light.intensity = 0; });
+    if (engine.iceWash) engine.iceWash.intensity = 0;
+  }
 
   // Goal Celebration & Slow-Motion Replay
   if (game.goalTimer > 0) {
     game.goalTimer -= dt;
     const ct = performance.now() / 1000;
-    if (game.goalTimer < 2.2 && game.replayBuf.length > 10) {
+    if (game.goalTimer < 4.2 && game.replayBuf.length > 10) {
       if (!game.replayMode) {
         game.replayMode = true;
         game.replayIdx = 0;
@@ -806,7 +880,7 @@ function updateGame(dt) {
           }
         });
       }
-      game.replayIdx += dt * 34;
+      game.replayIdx += dt * 24;
     } else {
       const winSide = game.lastTouch ? game.lastTouch.userData.side : 0;
       for (const p of game.players) {
@@ -882,6 +956,8 @@ function updateGame(dt) {
     if (f.hitFlash2 > 0) f.hitFlash2 = Math.max(0, f.hitFlash2 - dt);
 
     if (!f.ended) {
+      f.stamina1 = Math.min(100, f.stamina1 + (keys.shift ? 3 : 13) * dt);
+      f.stamina2 = Math.min(100, f.stamina2 + 10 * dt);
       const rawX = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) + joyVec.x;
       const rawZ = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0) + joyVec.z;
       const ix = state.cam === 'chase' ? -rawZ : rawX;
@@ -893,18 +969,20 @@ function updateGame(dt) {
       f.p1.rotation.y = Math.atan2(f.p2.position.x - f.p1.position.x, f.p2.position.z - f.p1.position.z);
 
       f.aiTimer -= dt;
+      f.aiBlock = Math.max(0, f.aiBlock - dt);
+      if (f.aiBlock <= 0 && Math.random() < dt * 0.7) f.aiBlock = 0.7;
       const toP1 = f.p1.position.clone().sub(f.p2.position).setY(0);
       if (toP1.length() > 1.35) {
         toP1.normalize();
         f.p2.position.addScaledVector(toP1, 3.3 * mult * dt);
       } else if (f.aiTimer <= 0) {
         f.aiTimer = Math.max(0.38, 0.82 / mult);
-        throwPunch(f.p2, f.p1);
+        throwPunch(f.p2, f.p1, Math.random() < 0.3);
       }
       f.p2.rotation.y = Math.atan2(f.p1.position.x - f.p2.position.x, f.p1.position.z - f.p2.position.z);
       $('gameStatus').textContent = `FIGHT! You HP: ${Math.ceil(f.hp1)}% | Opponent HP: ${Math.ceil(
         f.hp2
-      )}% — Press Space or F to punch!`;
+      )}% — Space haymaker · F jab · Hold Shift block · Move to dodge`;
     }
 
     [
@@ -913,6 +991,9 @@ function updateGame(dt) {
     ].forEach(([pl, pn, hf]) => {
       pl.userData.arms[0].rotation.x = pn > 0 ? -1.65 : -0.65 + Math.sin(t * 12) * 0.15;
       pl.userData.arms[1].rotation.x = pn > 0 ? -1.45 : -0.55 - Math.sin(t * 12) * 0.15;
+      if ((pl === f.p1 && keys.shift) || (pl === f.p2 && f.aiBlock > 0)) { pl.userData.arms[0].rotation.x = -2.3; pl.userData.arms[1].rotation.x = -2.3; }
+      pl.rotation.x = pn > 0 ? 0.25 : 0;
+      pl.rotation.z = hf > 0 ? Math.sin(t * 60) * 0.12 : 0;
       pl.rotation.x = hf > 0 ? -0.22 : 0;
       pl.userData.legs.forEach((l, i) => (l.rotation.x = Math.sin(t * 10 + i * Math.PI) * 0.25));
     });
@@ -1298,7 +1379,7 @@ function updateGame(dt) {
     puck: game.puck.position.clone(),
     players: game.players.map(p => ({ pos: p.position.clone(), ry: p.rotation.y }))
   });
-  if (game.replayBuf.length > 75) game.replayBuf.shift();
+  if (game.replayBuf.length > 240) game.replayBuf.shift();
 
   // Particles
   for (let i = game.particles.length - 1; i >= 0; i--) {
@@ -1390,6 +1471,20 @@ function updateBug() {
   }
 }
 
+function updateAim() {
+  const al = game.aimLine, am = game.aimMark, p = game.human;
+  if (!al) return;
+  const show = p && game.carrier === p && !game.fight && !game.over && !game.paused && p.userData.side === 0;
+  al.visible = am.visible = !!show;
+  if (!show) return;
+  const target = game.aimHasPointer ? game.aimPoint : new THREE.Vector3(17.0, 0.08, p.position.z + ((keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0)) * 5.5);
+  const pos = al.geometry.attributes.position;
+  pos.setXYZ(0, p.position.x, 0.3, p.position.z); pos.setXYZ(1, target.x, 0.18, target.z); pos.needsUpdate = true;
+  const c = game.charging ? new THREE.Color().setHSL(0.33 - 0.33 * game.shotCharge, 1, 0.5) : new THREE.Color('#39ff14');
+  al.material.color.copy(c); am.material.color.copy(c);
+  am.position.set(target.x, 0.12, target.z); am.scale.setScalar(state.ind);
+}
+
 export function updatePlayerHud() {
   if (!game || !game.human) return;
   const u = game.human.userData;
@@ -1398,6 +1493,8 @@ export function updatePlayerHud() {
   $('phName').innerHTML = `#${u.info.num} ${lastName} <span>${u.info.pos}</span>`;
   $('staminaFill').style.width = u.stamina + '%';
   $('shotFill').style.width = game.shotCharge * 100 + '%';
+  $('fightHud').classList.toggle('on', !!game.fight);
+  if (game.fight) { $('fh1').style.width = game.fight.hp1 + '%'; $('fh2').style.width = game.fight.hp2 + '%'; }
 }
 
 function loop(now) {
@@ -1411,6 +1508,7 @@ function loop(now) {
     updateCamera(dt);
     updateBug();
     updatePlayerHud();
+    updateAim();
     game._f = (game._f || 0) + 1;
     if (game._f % 8 === 0) flushIce();
     setCrowdLevel(0.03 + game.crowdExcite * 0.12);
