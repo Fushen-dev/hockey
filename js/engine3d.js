@@ -51,6 +51,19 @@ export function initEngine() {
   rimLight.position.set(10, 18, -15);
   engine.scene.add(rimLight);
 
+  // Arena entrance lighting: animated moving-color beams and roofline strobes.
+  engine.entranceLights = [];
+  for (const [x, z, color] of [[-15, -8, 0x39aaff], [15, -8, 0xff3158], [-15, 8, 0xffd34d], [15, 8, 0x7b5cff]]) {
+    const spot = new THREE.SpotLight(color, 0, 34, Math.PI / 5, 0.55, 1.4);
+    spot.position.set(x, 13, z);
+    spot.target.position.set(x * 0.45, 0, z * 0.35);
+    engine.scene.add(spot, spot.target);
+    engine.entranceLights.push(spot);
+  }
+  engine.iceWash = new THREE.PointLight(0x58c8ff, 0, 24, 2);
+  engine.iceWash.position.set(0, 8, 0);
+  engine.scene.add(engine.iceWash);
+
   // Rink floor: one canvas texture carries every marking (see paintIce)
   const iceCan = document.createElement('canvas');
   iceCan.width = 2048; iceCan.height = 1024;
@@ -203,12 +216,13 @@ export function resizeEngine() {
 
 export function createSkater(team, info, goalie = false, custom = null, away = false) {
   const root = new THREE.Group();
-  engine.scene.add(root);
+  if (engine) engine.scene.add(root);
 
-  const jersey = mat(away ? '#f2f5f8' : team.c, 0.55);
+  const jcol = custom && custom.jersey ? custom.jersey : away ? '#f2f5f8' : team.c;
+  const jersey = mat(jcol, 0.55);
   const trim = mat(away ? team.c : team.d, 0.5);
   const dark = mat('#121822', 0.6);
-  const pants = mat('#172233', 0.7);
+  const pants = mat(custom && custom.pants ? custom.pants : '#172233', 0.7);
   const white = mat('#edf2f7', 0.4);
   const skin = mat('#c99474', 0.7);
 
@@ -235,12 +249,13 @@ export function createSkater(team, info, goalie = false, custom = null, away = f
     addMesh(leg, new THREE.CylinderGeometry(goalie ? 0.14 : 0.1, goalie ? 0.16 : 0.12, 0.44, 10), goalie ? white : pants, 0, -0.14, 0);
     addBox(leg, goalie ? 0.22 : 0.13, 0.11, 0.31, custom && custom.gear === 'white' ? white : dark, 0, -0.39, 0.07);
     addBox(leg, 0.04, 0.04, 0.34, mat('#d9e6f2', 0.2, 0.8), 0, -0.46, 0.07);
+    addMesh(leg, new THREE.CylinderGeometry(0.108, 0.118, 0.06, 10), trim, 0, -0.28, 0); // sock stripe
     legs.push(leg);
   }
 
   addMesh(root, new THREE.SphereGeometry(goalie ? 0.35 : 0.3, 16, 12), jersey, 0, 1.2, 0).scale.set(0.95, 1.15, 0.65);
   {
-    const jc = away ? '#f2f5f8' : team.c;
+    const jc = jcol;
     const L = (parseInt(jc.slice(1, 3), 16) * 0.299 + parseInt(jc.slice(3, 5), 16) * 0.587 + parseInt(jc.slice(5, 7), 16) * 0.114) / 255;
     const nc = document.createElement('canvas'); nc.width = nc.height = 128;
     const x = nc.getContext('2d'); x.textAlign = 'center'; x.fillStyle = L > 0.6 ? '#10151f' : '#ffffff';
@@ -251,9 +266,10 @@ export function createSkater(team, info, goalie = false, custom = null, away = f
     tag.position.set(0, 1.26, -0.21); tag.rotation.y = Math.PI; root.add(tag);
   }
   addBox(root, goalie ? 0.64 : 0.54, 0.15, 0.42, trim, 0, 1.42, 0);
+  for (const s of [-1, 1]) addMesh(root, new THREE.SphereGeometry(0.14, 10, 8), trim, s * 0.3, 1.43, 0); // shoulder caps
   addMesh(root, new THREE.CylinderGeometry(0.085, 0.085, 0.12, 10), skin, 0, 1.58, 0);
   addMesh(root, new THREE.SphereGeometry(0.19, 14, 10), skin, 0, 1.76, 0).scale.set(0.9, 1.05, 0.9);
-  addMesh(root, new THREE.SphereGeometry(0.21, 14, 10), goalie ? white : jersey, 0, 1.89, 0).scale.set(1, 0.68, 1);
+  addMesh(root, new THREE.SphereGeometry(0.21, 14, 10), goalie ? white : custom && custom.helm ? mat(custom.helm, 0.35, 0.2) : jersey, 0, 1.89, 0).scale.set(1, 0.68, 1);
   addMesh(root, new THREE.SphereGeometry(0.16, 10, 8), visorMat, 0, 1.79, 0.15).scale.set(1, 0.42, 0.15);
 
   for (const s of [-1, 1]) {
@@ -262,6 +278,7 @@ export function createSkater(team, info, goalie = false, custom = null, away = f
     root.add(arm);
     addMesh(arm, new THREE.CylinderGeometry(0.085, 0.11, 0.4, 10), jersey, 0, -0.16, 0);
     addMesh(arm, new THREE.CylinderGeometry(0.093, 0.099, 0.06, 10), trim, 0, -0.22, 0);
+    addMesh(arm, new THREE.SphereGeometry(0.07, 8, 6), dark, 0, -0.32, 0.03); // elbow pad
     addMesh(arm, new THREE.SphereGeometry(goalie && s < 0 ? 0.16 : 0.12, 10, 8), gloveMat, 0, -0.38, 0.05);
     arms.push(arm);
   }
