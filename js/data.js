@@ -136,7 +136,11 @@ export const state = {
   bracket: null,
   bracketActive: false,
   puck: 'normal',
-  ind: 1
+  ind: 1,
+  reduceFlash: false,
+  gameSpeed: 1,
+  uiScale: 1,
+  camShake: true
 };
 // Picks C / LW / RW / LD / RD / G in order; works for both built-in and live-synced rosters (L, R, D codes)
 export function getLineup(team) {
