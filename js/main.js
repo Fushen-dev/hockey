@@ -26,17 +26,20 @@ const MENU = [
   ['Shootout', '1v1 Breakaways', 'Go head-to-head against top NHL goalies in a 5-round penalty shot duel.', 'shootout'],
   ['NHL Rosters', '32 Franchises', 'Inspect real NHL lineups, overalls, speeds, and live NHL API roster updates.', 'rosters'],
   ['Multiplayer', 'Head-to-Head', 'Online 1v1 lobby status and the server setup required for remote matches.', 'multiplayer'],
+  ['Settings', 'Options & Controls', 'Reduced flashing, game speed, UI size, plus the full controls reference for keyboard, mouse, and gamepad.', 'settings'],
   ['Build Hub', 'Lightbox Project', 'View the Backlit Lightbox circuit, 3D-printed frame, and laser-engraved panel notes.', 'project']
 ];
 
 let cur = 0;
 
+const ICONS = ['▶', '★', '⚙', '🏆', '◎', '≡', '⇄', '☰', '✦'];
+
 function drawMenu() {
   $('list').innerHTML = '';
   MENU.forEach((m, i) => {
     const b = document.createElement('button');
-    b.textContent = m[0];
-    b.className = i === cur ? 'cur' : '';
+    b.className = 'tile' + (i === cur ? ' cur' : '');
+    b.innerHTML = `<span class="ico">${ICONS[i] || '•'}</span><span>${m[0]}<small>${m[1]}</small></span>`;
     b.onmouseenter = () => setCur(i);
     b.onclick = () => {
       setCur(i);
@@ -49,7 +52,7 @@ function drawMenu() {
 
 function setCur(i) {
   cur = i;
-  [...$('list').children].forEach((b, j) => (b.className = j === cur ? 'cur' : ''));
+  [...$('list').children].forEach((b, j) => b.classList.toggle('cur', j === cur));
   updateHero();
 }
 
@@ -89,6 +92,7 @@ $('pills').innerHTML = [
   ['Playoffs', 'season'],
   ['Rosters', 'rosters'],
   ['Multiplayer', 'multiplayer'],
+  ['Settings', 'settings'],
   ['Build', 'project']
 ]
   .map(p => `<button data-v="${p[1]}">${p[0]}</button>`)
@@ -193,7 +197,7 @@ $('goPlay').onclick = () => {
 };
 
 export function go(v) {
-  ['menu', 'teams', 'rosters', 'season', 'custom', 'game', 'project'].forEach(x =>
+  ['menu', 'teams', 'rosters', 'season', 'custom', 'game', 'multiplayer', 'settings', 'project'].forEach(x =>
     $('v-' + x).classList.toggle('on', x === v)
   );
   [...$('pills').children].forEach(b => b.classList.toggle('on', b.dataset.v === v));
@@ -413,9 +417,9 @@ $('playBracketGame').onclick = () => {
 /* ---------- KEYBOARD & TOUCH INPUTS ---------- */
 document.addEventListener('keydown', e => {
   if ($('v-menu').classList.contains('on')) {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (['ArrowDown','ArrowUp','ArrowRight','ArrowLeft'].includes(e.key)) {
       e.preventDefault();
-      setCur((cur + (e.key === 'ArrowDown' ? 1 : MENU.length - 1)) % MENU.length);
+      setCur((cur + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : MENU.length - 1)) % MENU.length);
     } else if (e.key === 'Enter') {
       e.preventDefault();
       enterMenu();
@@ -544,3 +548,26 @@ let padActive = false;
     if (dn !== !!padDown[i]) { padDown[i] = dn; window.dispatchEvent(new KeyboardEvent(dn ? 'keydown' : 'keyup', { key })); }
   });
 })();
+
+
+/* ---------- SETTINGS (saved in localStorage) ---------- */
+const SKEY = 'nhl27.settings.v1';
+function applySettings() {
+  document.documentElement.style.setProperty('--ui', state.uiScale);
+  $('gameWrap').style.setProperty('--ui', state.uiScale);
+}
+try {
+  const saved = JSON.parse(localStorage.getItem(SKEY) || '{}');
+  ['reduceFlash', 'gameSpeed', 'uiScale', 'camShake'].forEach(k => { if (saved[k] !== undefined) state[k] = saved[k]; });
+} catch (e) {}
+function saveSettings() {
+  try { localStorage.setItem(SKEY, JSON.stringify({ reduceFlash: state.reduceFlash, gameSpeed: state.gameSpeed, uiScale: state.uiScale, camShake: state.camShake })); } catch (e) {}
+  applySettings();
+}
+$('setFlash').checked = state.reduceFlash;
+$('setSpeed').value = state.gameSpeed;
+$('setUi').value = state.uiScale;
+$('setFlash').onchange = e => { state.reduceFlash = e.target.checked; saveSettings(); };
+$('setSpeed').onchange = e => { state.gameSpeed = parseFloat(e.target.value); saveSettings(); };
+$('setUi').onchange = e => { state.uiScale = parseFloat(e.target.value); saveSettings(); };
+applySettings();
