@@ -1500,7 +1500,7 @@ export function updatePlayerHud() {
 function loop(now) {
   if (!engine) return;
   raf = requestAnimationFrame(loop);
-  const dt = Math.min(0.04, (now - last) / 1000 || 0.016);
+  const dt = Math.min(0.04, (now - last) / 1000 || 0.016) * (state.gameSpeed || 1);
   last = now;
 
   if (game) {
@@ -1509,6 +1509,10 @@ function loop(now) {
     updateBug();
     updatePlayerHud();
     updateAim();
+    if (state.reduceFlash && engine.entranceLights) {
+      engine.entranceLights.forEach(l => { l.intensity = Math.min(l.intensity, 0.7); });
+      if (engine.iceWash) engine.iceWash.intensity = 0;
+    }
     game._f = (game._f || 0) + 1;
     if (game._f % 8 === 0) flushIce();
     setCrowdLevel(0.03 + game.crowdExcite * 0.12);
