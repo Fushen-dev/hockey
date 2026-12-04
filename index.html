@@ -1067,6 +1067,92 @@ select {
 #fightHud.on{display:flex}
 .fbar{flex:1;height:14px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.3)}
 .fbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff4d4d,#ffc82e)}
+
+/* ===== NHL-STYLE MENU & BROADCAST SKIN ===== */
+:root{--ice:#7fd3ff;--accent:#ffffff;--navy:#0a1224;--blue:#0b5fff}
+html,body{background:#05080f}
+#bg{background:
+  linear-gradient(115deg,transparent 0 38%,rgba(255,255,255,.035) 38% 38.3%,transparent 38.3% 62%,rgba(255,255,255,.03) 62% 62.2%,transparent 62.2%),
+  radial-gradient(1100px 700px at 75% 20%,color-mix(in srgb,var(--c1) 42%,#0b3a78),transparent 70%),
+  radial-gradient(900px 600px at 5% 90%,color-mix(in srgb,var(--c2) 70%,#05203f),transparent 70%),
+  linear-gradient(180deg,#07101f,#030509)}
+#wm{opacity:.7;font-size:min(36vw,420px);top:14%;left:auto;right:-3%;color:rgba(255,255,255,.035)}
+.ice-grid{opacity:.07}
+header{background:linear-gradient(180deg,rgba(3,6,12,.96),rgba(3,6,12,.7));border-bottom:1px solid rgba(255,255,255,.1);padding:0 26px;min-height:58px}
+.brand{font-size:2.1rem;letter-spacing:.01em;display:flex;align-items:center;gap:8px}
+.brand::before{content:'';width:30px;height:34px;background:#fff;clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);display:inline-block}
+.brand b{color:#fff}.brand span{background:#d6001c;border-radius:2px;font:800 .8rem var(--disp);letter-spacing:.08em}
+.pills{gap:0;align-self:stretch}
+.pills button{background:none;border:0;border-bottom:4px solid transparent;border-radius:0;padding:0 15px;height:58px;font:700 1.02rem var(--disp);letter-spacing:.09em;color:#8c9bb5}
+.pills button:hover{background:rgba(255,255,255,.06);color:#fff}
+.pills button.on{background:linear-gradient(180deg,transparent,rgba(255,255,255,.12));color:#fff;border-bottom-color:#fff}
+.icon-btn{background:rgba(255,255,255,.06);border-radius:2px;letter-spacing:.06em}
+
+/* Home screen */
+#v-menu.on{display:flex;flex-direction:column;gap:18px;min-height:78vh;max-width:1400px;padding-top:22px;justify-content:flex-start}
+#v-menu .hero-card{order:1;min-height:360px;border-radius:0;border:0;padding:34px 40px;display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(100deg,rgba(4,9,20,.96) 0 36%,transparent 62%),
+  linear-gradient(115deg,var(--c2) 0 40%,var(--c1) 40% 41.2%,color-mix(in srgb,var(--c2) 60%,#0b3a78) 41.2%);
+  clip-path:polygon(0 0,100% 0,100% 88%,97% 100%,0 100%);box-shadow:none}
+#v-menu .hero-card::before{height:5px;background:#fff;width:34%;right:auto}
+#v-menu .hero-card::after{content:'';position:absolute;inset:auto 0 0 0;height:50%;background:linear-gradient(0deg,rgba(3,6,12,.85),transparent);z-index:-1;pointer-events:none}
+.hero-tag{background:#d6001c;color:#fff;border-radius:0;font-size:.85rem;letter-spacing:.14em;padding:3px 12px;align-self:flex-start;transform:skewX(-12deg)}
+.hero-card h1{font-size:clamp(3rem,7.5vw,6rem);text-shadow:0 6px 28px rgba(0,0,0,.6);margin:6px 0 8px}
+.hero-card p{color:#c9d6ec;max-width:46ch;font-size:1.02rem}
+.hero-stats{max-width:min(520px,60%);grid-template-columns:repeat(3,1fr);gap:0;margin-bottom:20px;border-left:3px solid #fff}
+.hstat{background:rgba(0,0,0,.45);border:0;border-radius:0;border-right:1px solid rgba(255,255,255,.12)}
+.hstat small{color:#8c9bb5}
+.enter{background:#fff;color:#08101f;border-radius:0;align-self:flex-start;padding:10px 44px 10px 30px;font-size:1.3rem;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);letter-spacing:.04em}
+.enter::before{content:'A';display:inline-block;width:24px;height:24px;line-height:24px;border-radius:50%;background:#08101f;color:#fff;font:800 .85rem var(--disp);text-align:center;margin-right:12px;font-style:normal;vertical-align:2px}
+.enter:hover{background:#d6001c;color:#fff}
+#menuPlayer{right:2%;width:44%}
+
+/* Mode tiles */
+#v-menu .menu-col{order:2}
+.menu-kicker{color:#8c9bb5;letter-spacing:.2em;margin:0 0 8px}
+#v-menu .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:stretch}
+#v-menu .list button.tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;height:128px;padding:12px 14px;border:0;border-radius:0;margin:0;
+  background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));color:#c4d0e6;font:italic 800 1.28rem/1.05 var(--disp);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);transition:transform .14s,background .14s,color .14s;text-shadow:none}
+#v-menu .list button.tile::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:rgba(255,255,255,.18)}
+#v-menu .list button.tile small{display:block;font:700 .72rem var(--disp);letter-spacing:.12em;color:#7d8dab;font-style:normal}
+#v-menu .list button.tile .ico{font:800 1.9rem var(--disp);font-style:normal;color:rgba(255,255,255,.28);line-height:1}
+#v-menu .list button.tile.cur{font-size:1.28rem;margin:0;color:#08101f;background:#fff;transform:translateY(-8px);border-left:0;box-shadow:0 14px 30px rgba(0,0,0,.5)}
+#v-menu .list button.tile.cur::before{background:#d6001c;width:6px}
+#v-menu .list button.tile.cur small{color:#44536f}
+#v-menu .list button.tile.cur .ico{color:#d6001c}
+#v-menu .list button.tile:hover:not(.cur){background:rgba(255,255,255,.16);color:#fff;transform:translateY(-3px)}
+
+/* Other screens: flatter, squarer */
+.team-box,.cust-card,.series-card,.panel,.settings-bar,.modal-box{border-radius:0;background:linear-gradient(160deg,rgba(10,18,36,.92),rgba(5,9,18,.92));border:1px solid rgba(255,255,255,.1);border-top:3px solid #fff}
+.cust-card h3,.panel h3,.modal-box h3{color:#fff}
+.go{background:#d6001c;border-radius:0;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);padding:11px 48px 11px 34px}
+.go:hover{background:#fff;color:#08101f}
+h2.t{border-left:6px solid #d6001c;padding-left:14px}
+.pc{border-radius:0;border-left:4px solid var(--c1)}
+.pc-ovr{background:#fff;color:#08101f;border-radius:0}
+.pc-num{color:#fff}
+select{border-radius:0;background:#0b1328}
+
+/* In-game broadcast scorebug */
+#bug{transform:scale(var(--ui,1));transform-origin:top left;top:14px;left:14px;border:0;border-radius:0;box-shadow:0 8px 24px rgba(0,0,0,.6);font:italic 800 1.2rem var(--disp);background:#070c18;
+  clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.bug-team{background:#0d1528;padding:4px 12px;letter-spacing:.05em}
+.bug-swatch{width:7px;height:26px;border-radius:0}
+.bug-score{background:#fff;color:#070c18;font-size:1.55rem;min-width:36px;justify-content:center;padding:2px 8px}
+.bug-score+.bug-score{border-left:1px solid #c3c9d6}
+.bug-clock{background:#d6001c;font-size:1.15rem;padding:4px 14px}
+.bug-sog{background:#0d1528;color:#9fb0cf;font-size:.9rem;padding-right:20px}
+.bug-pp{background:#ffb400;color:#08101f}
+#commBox{border-radius:0;border:0;border-left:4px solid #d6001c;background:rgba(5,9,18,.88)}
+#commBox b{color:#fff}
+#playerHud{transform:scale(var(--ui,1));transform-origin:bottom left;border-radius:0;border:0;border-left:4px solid #fff;background:rgba(5,9,18,.88);min-width:210px}
+.goal-card{border-radius:0;border:0;border-top:5px solid #d6001c;background:linear-gradient(135deg,rgba(5,9,18,.96),rgba(14,30,64,.96));clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.goal-card h2{color:#fff;letter-spacing:.04em}
+#gameWrap{border-radius:0;border:1px solid rgba(255,255,255,.25)}
+.hints{background:linear-gradient(0deg,rgba(0,0,0,.9),transparent);font:700 .8rem var(--disp);letter-spacing:.1em;text-transform:uppercase}
+.hints b{background:#fff;border-radius:50%;min-width:20px;text-align:center}
+@media(max-width:760px){.pills button{height:40px;padding:0 9px}#v-menu .hero-card{padding:22px}.hero-stats,.hero-card p{max-width:100%}#menuPlayer{opacity:.35;width:70%}}
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -1091,7 +1177,7 @@ select {
     <!-- MAIN BROADCAST MENU -->
     <section class="view on" id="v-menu">
       <div class="menu-col">
-        <div class="menu-kicker">Pro Hockey Simulation Engine · Season 27</div>
+        <div class="menu-kicker">Select a mode · Season 27</div>
         <div class="list" id="list" role="menu"></div>
       </div>
       <div class="hero-card">
@@ -1339,6 +1425,41 @@ select {
         <p>Online play needs a live signaling / relay service so two browsers can discover each other and exchange game inputs. This project currently runs as a single-player browser game; no multiplayer server credentials or endpoint were included in the uploaded project.</p>
         <p class="status">Multiplayer status: Offline · Server not configured</p>
         <p>Once a WebSocket or WebRTC signaling backend is deployed, the game can add private room codes, invites, ready checks, and synchronized 1v1 matches.</p>
+      </div>
+    </section>
+
+    <!-- SETTINGS & CONTROLS -->
+    <section class="view" id="v-settings">
+      <h2 class="t d">Settings &amp; Controls</h2>
+      <div class="cust-grid">
+        <div class="cust-card">
+          <h3>Accessibility &amp; Presentation</h3>
+          <div class="cust-row"><label for="setFlash">Reduce flashing (arena strobes)</label><input type="checkbox" id="setFlash"></div>
+          <div class="cust-row"><label for="setSpeed">Game speed</label><select id="setSpeed"><option value="0.75">Slow (0.75x)</option><option value="1" selected>Normal (1x)</option><option value="1.25">Fast (1.25x)</option></select></div>
+          <div class="cust-row"><label for="setUi">Scoreboard &amp; HUD size</label><select id="setUi"><option value="0.9">Small</option><option value="1" selected>Normal</option><option value="1.25">Large</option></select></div>
+          <p class="status">Settings are saved in this browser.</p>
+        </div>
+        <div class="cust-card">
+          <h3>Keyboard &amp; Mouse</h3>
+          <table class="stat-table">
+            <tr><td>WASD / Arrows</td><td>Skate</td></tr>
+            <tr><td>Mouse</td><td>Aim shot target</td></tr>
+            <tr><td>Space (hold/release)</td><td>Charge &amp; shoot</td></tr>
+            <tr><td>Alt + Space</td><td>Lifted shot</td></tr>
+            <tr><td>B (hold)</td><td>Backhand</td></tr>
+            <tr><td>F</td><td>Pass / poke / jab</td></tr>
+            <tr><td>R</td><td>Saucer pass</td></tr>
+            <tr><td>Q / E</td><td>Deke</td></tr>
+            <tr><td>Shift</td><td>Hustle / block</td></tr>
+            <tr><td>G</td><td>Drop gloves</td></tr>
+            <tr><td>Tab</td><td>Switch skater</td></tr>
+            <tr><td>P / Esc</td><td>Pause</td></tr>
+          </table>
+        </div>
+        <div class="cust-card">
+          <h3>Not Built Yet</h3>
+          <p class="status">Franchise mode, online multiplayer, key rebinding, and line editing are not in this build. They are not faked here.</p>
+        </div>
       </div>
     </section>
 
