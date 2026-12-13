@@ -1,0 +1,34 @@
+/* Full-screen game view skin (wraps the original HUD in the new design language). */
+#v-game { position: fixed; inset: 0; z-index: 5; display: none; background: #03060c; }
+body.in-game #v-game { display: block; animation: gameIn .8s var(--ease) both; }
+@keyframes gameIn { from { opacity: 0; } }
+#v-game #gameWrap { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; overflow: hidden; }
+#v-game #game3d, #v-game #game3d canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
+#bug { font-family: var(--disp) !important; }
+#commBox { font-family: var(--body); }
+#playerHud .ph-name b { font-family: var(--disp); }
+
+#gameBar { position: absolute; right: 14px; bottom: 14px; z-index: 7; display: flex; gap: 6px; align-items: center; }
+.gb { font: italic 800 .85rem/1 var(--disp); letter-spacing: .1em; text-transform: uppercase; color: #fff; background: rgba(5,9,18,.78); border: 1px solid rgba(255,255,255,.22); padding: .55rem .8rem; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); transition: background .2s; }
+.gb:hover { background: rgba(255,255,255,.92); color: #05070c; }
+#gameBar .status { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); font: 600 .8rem/1.3 var(--body); color: rgba(220,235,255,.85); background: rgba(3,6,12,.55); padding: .4rem .8rem; letter-spacing: .04em; pointer-events: none; max-width: 52vw; text-align: center; }
+#gameBar .status:empty { display: none; }
+#keysCard { position: absolute; right: 14px; bottom: 64px; z-index: 7; width: min(460px, 92vw); padding: 1rem 1.2rem; background: rgba(5,9,18,.92); border: 1px solid rgba(255,255,255,.2); font-size: .82rem; color: #dbe7f7; }
+#keysCard h4 { margin: 0 0 .6rem; font: italic 800 1.1rem/1 var(--disp); text-transform: uppercase; letter-spacing: .06em; }
+#keysCard table { width: 100%; border-collapse: collapse; }
+#keysCard td { padding: .28rem 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+#keysCard td:first-child { width: 42%; }
+#keysCard kbd { font-size: .68rem; height: 1.35rem; min-width: 1.5rem; }
+
+/* pause / intermission / final modal from gameplay.js */
+#modal { background: rgba(2,4,9,.62) !important; backdrop-filter: blur(6px); }
+#modal .modal-box { background: rgba(8,13,25,.94) !important; border: 1px solid rgba(170,205,255,.28) !important; border-top: 4px solid var(--acc) !important; border-radius: 0 !important; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); padding: 1.6rem 1.8rem !important; min-width: min(520px, 92vw); }
+#modal .modal-box h3 { font: italic 900 2.2rem/1 var(--disp) !important; text-transform: uppercase; color: #fff !important; margin: 0 0 .3rem !important; letter-spacing: .01em; }
+#modal #modSub { color: var(--mute) !important; margin: 0 0 1rem !important; font: 700 .78rem/1 var(--body); letter-spacing: .2em; text-transform: uppercase; }
+#modal .stat-table td { font-family: var(--body); }
+#modal .modal-btns { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1.2rem; }
+#modal .enter, #modal .modal-btns button { font: italic 800 1.1rem/1 var(--disp) !important; letter-spacing: .06em; text-transform: uppercase; color: var(--ink) !important; background: rgba(255,255,255,.07) !important; border: 1px solid rgba(170,205,255,.3) !important; padding: .9rem 1.4rem !important; border-radius: 0 !important; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); cursor: pointer; box-shadow: none !important; transform: none !important; }
+#modal .modal-btns button:first-child { background: var(--acc) !important; color: #03101b !important; border-color: transparent !important; }
+#modal .modal-btns button:hover, #modal .modal-btns button.kfocus { background: #fff !important; color: #05070c !important; }
+#banner .goal-card h2 { font-family: var(--disp) !important; font-style: italic; }
+@media (pointer: coarse) { #gameBar { bottom: auto; top: 10px; } }

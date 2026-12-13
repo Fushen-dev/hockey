@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#03060c">
+  <meta name="description" content="BLUELINE 27 — a cinematic browser hockey game with an original league, 3D gameplay and broadcast presentation.">
+  <title>BLUELINE 27 · Pro Hockey</title>
+  <link rel="preload" href="assets/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/shell.css">
+  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/game-skin.css">
+  <script src="vendor/three.r128.min.js"></script>
+</head>
+<body data-screen="boot" data-input="kb">
+  <!-- Persistent cinematic 3D stage (menus) -->
+  <div id="stage" aria-hidden="true"></div>
+  <div id="fx" aria-hidden="true"><i class="fx-grade"></i><i class="fx-vig"></i><canvas id="grain"></canvas><i class="fx-leak"></i></div>
+
+  <!-- Menu application -->
+  <div id="app">
+    <header id="topbar">
+      <div class="logo" aria-label="Blueline 27">
+        <svg viewBox="0 0 64 64" class="logo-mark" aria-hidden="true"><path d="M32 3 58 13c0 26-10 40-26 48C16 53 6 39 6 13Z" fill="#0b1830" stroke="#58c8ff" stroke-width="3"/><path d="M14 34h36" stroke="#58c8ff" stroke-width="5"/><path d="M20 22h24M22 46h20" stroke="#fff" stroke-width="3" opacity=".6"/></svg>
+        <span class="logo-word">BLUE<b>LINE</b></span><span class="logo-yr">27</span>
+      </div>
+      <nav id="tabs" role="tablist" aria-label="Main sections"></nav>
+      <div id="crumb"></div>
+      <div class="tb-right">
+        <button id="profileChip" class="profile f-global" aria-label="Profile">
+          <span class="pc-av" id="pcAv"></span>
+          <span class="pc-txt"><b id="pcTag">ROOKIE_27</b><small><span id="pcLv">LV 1</span> · <span id="pcRec">0-0-0</span></small><i class="pc-xp"><i id="pcXp"></i></i></span>
+        </button>
+        <span id="clock" class="clock"></span>
+      </div>
+    </header>
+    <main id="screens"></main>
+    <footer id="hintbar"><div id="hints"></div><div id="ticker" aria-label="League ticker"><b>CIL</b><div class="tk-track"><div id="tickerRun"></div></div></div></footer>
+  </div>
+
+  <!-- 3D gameplay (engine from the original build) -->
+  <section id="v-game" aria-label="Game">
+    <div id="gameWrap">
+      <div id="bug"></div>
+      <div id="replayBadge">INSTANT REPLAY · 0.65x</div>
+      <div id="lower"></div>
+      <div id="fightHud"><span>YOU</span><div class="fbar"><i id="fh1"></i></div><div class="fbar"><i id="fh2"></i></div><span>CPU</span></div>
+      <div id="commBox"><b>PXP</b><span id="commText">Welcome to tonight's broadcast!</span></div>
+      <div id="playerHud">
+        <div class="ph-name"><b id="phName">#19 MERCER</b><span id="phPos">C</span></div>
+        <div class="bar-wrap"><div class="bar-fill" id="staminaFill"></div></div>
+        <div class="bar-wrap shot-bar"><div class="bar-fill" id="shotFill"></div></div>
+      </div>
+      <div id="banner"><div class="goal-card"><h2 id="banTitle">GOAL!</h2><p id="banSub"></p></div></div>
+      <div id="modal">
+        <div class="modal-box">
+          <h3 id="modTitle">PERIOD COMPLETE</h3>
+          <p id="modSub"></p>
+          <table class="stat-table" id="modStats"></table>
+          <div class="modal-btns" id="modBtns"></div>
+        </div>
+      </div>
+      <div id="touchUI">
+        <div class="joy-zone" id="joyZone"><div class="joy-knob" id="joyKnob"></div></div>
+        <div class="act-pad">
+          <button class="act-btn" id="btnPass">Pass/Poke</button>
+          <button class="act-btn shoot" id="btnShoot">Shoot/Hit</button>
+          <button class="act-btn" id="btnDeke">Deke</button>
+          <button class="act-btn" id="btnFight">Fight</button>
+          <button class="act-btn" id="btnSwitch">Switch</button>
+        </div>
+      </div>
+      <div id="game3d"></div>
+      <div id="gameBar">
+        <button class="gb" id="btnPause" title="Pause (P / Esc)">❚❚ Pause</button>
+        <button class="gb" id="btnCamCycle" title="Cycle camera">Cam: Broadcast</button>
+        <button class="gb" id="btnKeys" title="Show controls">Controls</button>
+        <span class="status" id="gameStatus"></span>
+      </div>
+      <div id="keysCard" class="hidden"></div>
+    </div>
+  </section>
+
+  <!-- Matchup intro / transitions / overlays -->
+  <div id="intro" aria-hidden="true"></div>
+  <div id="wipe" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div id="dialog" role="dialog" aria-modal="true"></div>
+  <div id="toasts" aria-live="polite"></div>
+
+  <!-- Boot / title screen -->
+  <div id="boot">
+    <div class="boot-inner">
+      <div class="boot-kicker">Continental Ice League · Season 2027–28</div>
+      <h1 class="boot-title"><span>BLUE</span><b>LINE</b><em>27</em></h1>
+      <div class="boot-bar"><i id="bootFill"></i></div>
+      <div class="boot-status" id="bootStatus">Building arena…</div>
+      <button class="boot-press" id="bootPress" disabled>Press any key</button>
+    </div>
+    <div class="boot-legal">An original browser hockey game · All teams, players, arenas and music are fictional · Built with Three.js</div>
+  </div>
+  <noscript><div style="position:fixed;inset:0;display:grid;place-items:center;color:#fff;font:600 18px system-ui">BLUELINE 27 needs JavaScript enabled.</div></noscript>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
