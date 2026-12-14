@@ -19,14 +19,30 @@ const set = (st, msg = '') => { status.state = st; status.msg = msg; emit(); };
 export function connect(url = serverUrl()) {
   if (!/^wss?:\/\//i.test(url)) { set('offline', 'Enter a server address starting with ws:// or wss://'); return; }
   disconnect();
-  setServerUrl(url);
-  set('connecting', 'Connecting…');
+  set('connecting', 'Connecting… The server may take a minute to wake up.');
   try { ws = new WebSocket(url); } catch (e) { set('offline', 'Could not open a connection to that address.'); return; }
-  const t = setTimeout(() => { if (ws && ws.readyState !== 1) { set('offline', 'Server did not answer (free hosts can take ~30 s to wake up — try again).'); ws.close(); } }, 35000);
-  ws.onopen = () => { clearTimeout(t); send({ t: 'hello', name: save.profile.tag, team: state.home }); };
-  ws.onclose = () => { clearTimeout(t); const was = status.state; ws = null; stopLoop(); if (was === 'playing') set('offline', 'Connection lost — the match ended.'); else if (was !== 'offline') set('offline', 'Disconnected.'); };
-  ws.onerror = () => {};
-  ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } handle(m); };
+  const socket = ws;
+  const t = setTimeout(() => {
+    if (ws !== socket || socket.readyState === 1) return;
+    disconnect();
+    set('offline', 'Server did not answer. Try Connect again.');
+  }, 80000);
+  socket.onopen = () => {
+    clearTimeout(t);
+    if (ws !== socket) return;
+    setServerUrl(url);
+    send({ t: 'hello', name: save.profile.tag, team: state.home });
+  };
+  socket.onclose = () => {
+    clearTimeout(t);
+    if (ws !== socket) return;
+    const was = status.state;
+    ws = null; stopLoop();
+    if (was === 'playing') set('offline', 'Connection lost — the match ended.');
+    else if (was !== 'offline') set('offline', 'Disconnected.');
+  };
+  socket.onerror = () => {};
+  socket.onmessage = e => { if(ws!==socket) return; let m; try { m = JSON.parse(e.data); } catch (x) { return; } handle(m); };
 }
 export function disconnect() { stopLoop(); if (ws) { try { ws.close(); } catch (e) {} } ws = null; role = null; set('offline', ''); }
 export const createRoom = () => { send({ t: 'hello', name: save.profile.tag, team: state.home }); send({ t: 'create' }); };

@@ -97,7 +97,7 @@ Rosters were entered by hand for the 2026–27 season and **will drift as real t
 
 ## Online server
 
-GitHub Pages can only serve files, so online play uses a small WebSocket relay in [`server/`](server/README.md). It can be deployed free on Render (step-by-step guide in `server/README.md`). Then paste its address into `js/online-config.js`. Until you do that, the Online screen says it isn't connected, and every offline mode works normally.
+The game uses the WebSocket relay at wss://hockey-spyy.onrender.com. Choose **Play → Online Play → Connect**. Both players should use the same server. Create a private room and share the six-character code, or choose Quick Match. The free service can take a minute to wake up. See [server setup](server/README.md) to host a separate relay.
 
 ## Selling merch: please read
 
