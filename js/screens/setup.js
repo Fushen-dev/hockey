@@ -19,7 +19,7 @@ export function ruleRows(onChange) {
     optRow({ key: 'icing', label: 'Icing', options: ONOFF, get: () => state.icing, set: v => (state.icing = v), onChange, desc: 'Dumping the puck from behind centre past the opposing goal line stops play.' }),
     optRow({ key: 'offside', label: 'Offside', options: ONOFF, get: () => state.offside, set: v => (state.offside = v), onChange, desc: 'Attackers may not enter the zone ahead of the puck.' }),
     optRow({ key: 'fight', label: 'Fighting', options: ONOFF, get: () => state.fighting, set: v => (state.fighting = v), onChange, desc: 'Allow dropping the gloves (G). Off disables fights entirely.' }),
-    optRow({ key: 'inj', label: 'Injuries', options: [['off', 'Off']], get: () => 'off', set: () => {}, lock: 'Phase 3', desc: 'Injuries are not simulated yet. They arrive with the Phase 3 checking and AI work.' })
+    optRow({ key: 'inj', label: 'Injuries', options: [[false, 'Off'], [true, 'On']], get: () => !!state.injuries, set: v => (state.injuries = v), onChange, desc: 'Big open-ice hits can injure a skater. He leaves the game and the team’s extra forward takes his spot. Your created player and goalies are never injured.' })
   ];
 }
 export function gameplayRows() {
@@ -71,7 +71,7 @@ register('setup', {
           sliderRow({ key: 'sfx', label: 'Game sound effects', get: () => state.sfxVol, set: v => (state.sfxVol = v) }),
           sliderRow({ key: 'crowd', label: 'Crowd volume', get: () => state.crowdVol, set: v => (state.crowdVol = v) }),
           h('div', { class: 'opt-group' }, 'Your controls'),
-          ...[['Skate', `${keyName(b.up)}${keyName(b.left)}${keyName(b.down)}${keyName(b.right)} / Arrows`], ['Shoot (hold to charge)', keyName(b.shoot)], ['Pass / poke check', keyName(b.pass)], ['Saucer pass', keyName(b.saucer)], ['Deke', `${keyName(b.deke)} / ${keyName(b.deke2)}`], ['Hustle / block', keyName(b.hustle)], ['Switch skater', keyName(b.switch)]]
+          ...[['Skate', `${keyName(b.up)}${keyName(b.left)}${keyName(b.down)}${keyName(b.right)} / Arrows`], ['Shoot (hold to charge)', keyName(b.shoot)], ['Pass / poke check', keyName(b.pass)], ['Saucer pass', keyName(b.saucer)], ['Deke', `${keyName(b.deke)} / ${keyName(b.deke2)}`], ['Hustle / block shots', keyName(b.hustle)], ['Skate backwards (hold)', keyName(b.back)], ['Switch skater', keyName(b.switch)]]
             .map(([a, k]) => h('div', { class: 'opt', style: { minHeight: '2.5rem' } }, h('span', { class: 'opt-l' }, a), h('span', { class: 'opt-c', style: { gridTemplateColumns: '1fr' } }, h('b', { class: 'opt-v' }, k)))),
           h('div', { style: { padding: '1rem 1.1rem' } }, btn('Edit controls', () => go('settings', { cat: 3 }), '', { key: 'editctl' }))
         ];

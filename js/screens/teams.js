@@ -97,8 +97,19 @@ register('teams', {
       h('div', { class: 'ts-opts', style: { width: '100%' }, 'data-a': '' }, arenaRow),
       arenaInfo,
       h('div', { class: 'ts-foot', style: { flexDirection: 'column', width: '100%', gap: '.6rem' } }, cont, swap));
-    el.append(h('div', { class: 'ts' }, homeSide, mid, awaySide));
-    el._sync = () => { homeSide._update(false); awaySide._update(false); };
+    const bg = h('div', { class: 'ts-bg', 'aria-hidden': 'true' }, h('div', { class: 'ts-bgh home' }), h('div', { class: 'ts-bgh away' }));
+    el.append(bg, h('div', { class: 'ts' }, homeSide, mid, awaySide));
+    const paintBg = () => {
+      [['home', state.home], ['away', state.away]].forEach(([k, id]) => {
+        const t = TM[id], half = bg.querySelector('.' + k);
+        const lum = x => (parseInt(x.slice(1, 3), 16) * 0.299 + parseInt(x.slice(3, 5), 16) * 0.587 + parseInt(x.slice(5, 7), 16) * 0.114) / 255;
+        const glow = lum(t.c) < 0.16 && lum(t.d) < 0.85 && lum(t.d) > lum(t.c) ? t.d : t.c;
+        half.style.setProperty('--tc', glow); half.style.setProperty('--td', t.d);
+        half.innerHTML = `<div class="ts-wall">${Array.from({ length: 7 }, () => `<span>${(t.a + ' ').repeat(6)}</span>`).join('')}</div><div class="ts-giant">${crest(t, { wordmark: false })}</div><div class="ts-bigname">${esc(t.name)}</div>`;
+      });
+    };
+    el._sync = () => { homeSide._update(false); awaySide._update(false); paintBg(); };
+    paintBg();
     homeSide._update(false); awaySide._update(false);
     stageMatchup('teams');
     function doSwap() { [state.home, state.away] = [state.away, state.home]; [state.homeG, state.awayG] = [state.awayG, state.homeG]; uiSound('tab'); el._sync(); }

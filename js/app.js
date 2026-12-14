@@ -11,13 +11,13 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;'
 // status: 'live' = fully playable today; 'road' = interface + roadmap, implementation scheduled in phase N.
 export const MODES = {
   quick:      { id: 'quick',      title: 'Quick Play',       kicker: 'Play',   status: 'live', blurb: 'Pick any two clubs, set the rules, and drop the puck in full 5-on-5 broadcast hockey.', facts: [['Players', '1 vs CPU'], ['Length', '3 × 1–3 min'], ['Rules', 'Configurable']] },
-  tournament: { id: 'tournament', title: 'Tournament',       kicker: 'Play',   status: 'live', blurb: 'A 16-team knockout for the Continental Cup. Win four rounds — everything else is simulated around you.', facts: [['Teams', '16'], ['Rounds', '4'], ['Format', 'Single game']] },
+  tournament: { id: 'tournament', title: 'Tournament',       kicker: 'Play',   status: 'live', blurb: 'A 16-team knockout for the Chel Cup. Win four rounds — everything else is simulated around you.', facts: [['Teams', '16'], ['Rounds', '4'], ['Format', 'Single game']] },
   shootout:   { id: 'shootout',   title: 'Shootout',         kicker: 'Play',   status: 'live', blurb: 'Five rounds, one shooter, one goalie. Skate in, read the butterfly, and pick your spot.', facts: [['Rounds', '5'], ['Clock', '15 s / attempt'], ['Players', '1 vs G']] },
   practice:   { id: 'practice',   title: 'Practice',         kicker: 'Play',   status: 'live', blurb: 'Free skate with no clock and no whistles. Learn the controls, work on one-timers and dekes.', facts: [['Clock', 'Off'], ['Whistles', 'Off'], ['Players', 'Full rink']] },
-  online:     { id: 'online',     title: 'Online Play',      kicker: 'Play',   status: 'road', phase: 6, blurb: 'Private rooms, ranked matchmaking and leaderboards. Needs a separately hosted game server — GitHub Pages can only serve static files.', facts: [['Players', '1 vs 1'], ['Server', 'Not deployed'], ['Phase', '6']] },
-  franchise:  { id: 'franchise',  title: 'Franchise',        kicker: 'Career', status: 'road', phase: 5, blurb: 'Run a club for a decade: schedule, standings, trades, contracts, the draft, free agency and finances.', facts: [['Teams', '16'], ['Seasons', 'Unlimited'], ['Phase', '5']] },
-  career:     { id: 'career',     title: 'Player Career',    kicker: 'Career', status: 'road', phase: 5, blurb: 'Take your created player from draft day to the rafters — objectives, awards, milestones and upgrades.', facts: [['Start', 'Draft'], ['Uses', 'Your player'], ['Phase', '5']] },
-  development:{ id: 'development',title: 'Player Development', kicker: 'Career', status: 'road', phase: 5, blurb: 'Training camps, skill trees and attribute progression driven by what you actually do on the ice.', facts: [['Uses', 'Your player'], ['Phase', '5']] }
+  online:     { id: 'online',     title: 'Online Play',      kicker: 'Play',   status: 'live', blurb: 'Quick match, private rooms with a code, and a leaderboard. Runs through the small server in server/ that you host for free.', facts: [['Players', '1 vs 1'], ['Rooms', 'Code / queue'], ['Server', 'server/README']] },
+  franchise:  { id: 'franchise',  title: 'Franchise',        kicker: 'Career', status: 'live', blurb: 'Run a club for as long as you like: schedule, standings, playoffs, trades under the cap, contracts, the draft, free agency and finances.', facts: [['Teams', '32'], ['Seasons', 'Unlimited'], ['Season', '20 / 41 / 82']] },
+  career:     { id: 'career',     title: 'Player Career',    kicker: 'Career', status: 'live', blurb: 'Take your created player from draft day to the rafters — per-game objectives, XP, awards, milestones and a climb up the depth chart.', facts: [['Start', 'Draft'], ['Uses', 'Your player'], ['Season', '20 games']] },
+  development:{ id: 'development',title: 'Player Development', kicker: 'Career', status: 'live', blurb: 'Spend the skill points your career earns on skating, shooting, checking and puck handling.', facts: [['Uses', 'Your player'], ['Currency', 'Skill points']] }
 };
 export const MODE_ORDER = ['quick', 'franchise', 'career', 'tournament', 'shootout', 'practice', 'online'];
 
@@ -25,29 +25,29 @@ export const MODE_ORDER = ['quick', 'franchise', 'career', 'tournament', 'shooto
 export const TABS = [
   { id: 'play', label: 'Play', tiles: [
     { id: 'quick', t: 'Quick Play', k: 'Play now', d: MODES.quick.blurb, to: 'teams', p: { mode: 'quick' }, big: true, art: 'quick' },
-    { id: 'tournament', t: 'Tournament', k: 'Continental Cup', d: MODES.tournament.blurb, to: 'tournament', art: 'tournament' },
+    { id: 'tournament', t: 'Tournament', k: 'Chel Cup', d: MODES.tournament.blurb, to: 'tournament', art: 'tournament' },
     { id: 'shootout', t: 'Shootout', k: 'Breakaways', d: MODES.shootout.blurb, to: 'teams', p: { mode: 'shootout' }, art: 'shootout' },
     { id: 'practice', t: 'Practice', k: 'Free skate', d: MODES.practice.blurb, to: 'teams', p: { mode: 'practice' }, art: 'practice' },
-    { id: 'online', t: 'Online Play', k: 'Head to head', d: MODES.online.blurb, to: 'modeinfo', p: { mode: 'online' }, art: 'online', road: 6 }
+    { id: 'online', t: 'Online Play', k: 'Head to head', d: MODES.online.blurb, to: 'online', art: 'online' }
   ] },
   { id: 'career', label: 'Career', tiles: [
-    { id: 'career', t: 'Player Career', k: 'Be the star', d: MODES.career.blurb, to: 'modeinfo', p: { mode: 'career' }, big: true, art: 'career', road: 5 },
-    { id: 'franchise', t: 'Franchise', k: 'Run the club', d: MODES.franchise.blurb, to: 'modeinfo', p: { mode: 'franchise' }, art: 'franchise', road: 5 },
-    { id: 'development', t: 'Player Development', k: 'Progression', d: MODES.development.blurb, to: 'modeinfo', p: { mode: 'development' }, art: 'development', road: 5 }
+    { id: 'career', t: 'Player Career', k: 'Be the star', d: MODES.career.blurb, to: 'career', big: true, art: 'career' },
+    { id: 'franchise', t: 'Franchise', k: 'Run the club', d: MODES.franchise.blurb, to: 'franchise', art: 'franchise' },
+    { id: 'development', t: 'Player Development', k: 'Progression', d: MODES.development.blurb, to: 'development', art: 'development' }
   ] },
   { id: 'customize', label: 'Customize', tiles: [
     { id: 'cap', t: 'Create Player', k: 'Your skater', d: 'Build your player: body, look, gear and ratings, previewed live in 3D. Your player centres the home team’s top line in every mode.', to: 'custom', big: true, art: 'cap' },
     { id: 'teamedit', t: 'Team Customization', k: 'Identity', d: 'Rename any club, re-colour it and redesign its crest. Changes carry into every game.', to: 'teamedit', p: { tab: 0 }, art: 'teamedit' },
     { id: 'jersey', t: 'Jersey Creator', k: 'Home · Away · Alt', d: 'Set home, away and alternate colours and preview every uniform on the ice.', to: 'teamedit', p: { tab: 1 }, art: 'jersey' },
     { id: 'equipment', t: 'Equipment', k: 'Sticks & gear', d: 'Helmet, visor, gloves, skates, stick and tape for your player.', to: 'custom', p: { cat: 3 }, art: 'equipment' },
-    { id: 'arena', t: 'Arena Creator', k: 'Your barn', d: 'Five original arenas today; building your own is scheduled for Phase 4.', to: 'modeinfo', p: { mode: 'arena' }, art: 'arena', road: 4 }
+    { id: 'arena', t: 'Arena Creator', k: 'Your barn', d: 'Build your own arena: architecture style, seats, boards trim, lighting and name. Pick it in Team Select.', to: 'arenaedit', art: 'arena' }
   ] },
   { id: 'extras', label: 'Extras', tiles: [
-    { id: 'stats', t: 'Statistics', k: 'Your numbers', d: 'Every game you finish is recorded: record, goals, shots, hits and a game log.', to: 'stats', big: true, art: 'stats' },
+    { id: 'merch', t: 'Merch Store', k: 'Stickers · 3D prints · Coasters', d: 'Official Chel 27 merch, made to order: die-cut stickers, 3D-printed crests and laser-engraved wooden coasters.', to: 'shop', big: true, art: 'merch' },
+    { id: 'stats', t: 'Statistics', k: 'Your numbers', d: 'Every game you finish is recorded: record, goals, shots, hits and a game log.', to: 'stats', art: 'stats' },
     { id: 'records', t: 'Records', k: 'Best performances', d: 'Biggest win, most goals, most shots, longest streak.', to: 'records', art: 'records' },
-    { id: 'highlights', t: 'Highlights', k: 'Replays', d: 'Instant replays already play after every goal. A saved highlight reel is scheduled for Phase 4.', to: 'modeinfo', p: { mode: 'highlights' }, art: 'highlights', road: 4 },
-    { id: 'settings', t: 'Settings', k: 'Options', d: 'Gameplay, video, audio, controls and accessibility.', to: 'settings', art: 'settings' },
-    { id: 'credits', t: 'Credits', k: 'The team', d: 'Who and what made this game, plus the development roadmap.', to: 'credits', art: 'credits' }
+    { id: 'highlights', t: 'Highlights', k: 'Replays', d: 'Goals, glove saves and big hits are saved automatically. Rewatch them from any camera in slow motion.', to: 'highlights', art: 'highlights' },
+    { id: 'settings', t: 'Settings', k: 'Options', d: 'Gameplay, video, audio, controls and accessibility.', to: 'settings', art: 'settings' }
   ] }
 ];
 
@@ -59,23 +59,24 @@ export function artJobs() {
   const me = { team: TM[h], info: { name: customPro.name, num: customPro.num }, custom: customPro };
   return [
     ['quick', 'teams', [P(h, { x: -0.75, ry: 0.5, pose: 'ready' }), P(a, { x: 0.75, ry: -0.5, pose: 'ready', away: true })], [], { a: TM[h].c, b: TM[a].c }],
-    ['tournament', 'trophy', [P('VIC', { x: -1.4, z: -1.2, ry: 0.4, pose: 'celebrate' })], [{ kind: 'trophy', x: 0.6, scale: 1 }], { a: '#ffc82e', b: '#58c8ff' }],
+    ['tournament', 'trophy', [P('VGK', { x: -1.4, z: -1.2, ry: 0.4, pose: 'celebrate' })], [{ kind: 'trophy', x: 0.6, scale: 1 }], { a: '#ffc82e', b: '#58c8ff' }],
     ['shootout', 'modes', [P(h, { x: 1.2, z: 1.4, ry: -2.6, pose: 'shoot' }), P(a, { x: 0, z: -2.4, ry: 0, goalie: true, away: true })], [{ kind: 'net', x: 0, z: -3.1 }], { a: '#ff3a5c', b: '#58c8ff' }],
     ['practice', 'custom', [{ ...me, x: -0.9, ry: -0.5, pose: 'ready' }], [{ kind: 'pucks', x: -0.3, z: 0.8 }], { a: '#58c8ff', b: '#3ee08f' }],
-    ['online', 'teams', [P('HOU', { x: -0.75, ry: 0.6, pose: 'ready' }), P('ATL', { x: 0.75, ry: -0.6, pose: 'ready', away: true })], [], { a: '#9b6bff', b: '#00e5ff' }],
+    ['online', 'teams', [P('EDM', { x: -0.75, ry: 0.6, pose: 'ready' }), P('CAR', { x: 0.75, ry: -0.6, pose: 'ready', away: true })], [], { a: '#9b6bff', b: '#00e5ff' }],
     ['franchise', 'plain', [P(h, { x: -1.6, z: -1, ry: 0.3, pose: 'stand' }), P(h, { x: 0, z: -0.4, ry: 0, pose: 'stand' }), P(h, { x: 1.6, z: -1, ry: -0.3, pose: 'stand', goalie: true })], [], { a: TM[h].c, b: TM[h].d }],
     ['career', 'custom', [{ ...me, x: -1, ry: -0.2, pose: 'celebrate' }], [], { a: '#ffc82e', b: '#ff3a5c' }],
     ['development', 'customGear', [{ ...me, x: -1.0, ry: -0.9, pose: 'shoot' }], [{ kind: 'pucks', x: -0.6, z: 0.7 }], { a: '#3ee08f', b: '#58c8ff' }],
     ['cap', 'custom', [{ ...me, x: -1, ry: -0.35, pose: 'ready' }], [], { a: '#58c8ff', b: '#ff3a5c' }],
-    ['teamedit', 'teams', [P('HAM', { x: -0.75, ry: 0.4, pose: 'stand' }), P('SDR', { x: 0.75, ry: -0.4, pose: 'stand' })], [], { a: '#ff6a1a', b: '#00a3ad' }],
-    ['jersey', 'teams', [P('MKE', { x: -0.8, ry: 0.5, pose: 'stand' }), P('MKE', { x: 0.8, ry: -0.5, pose: 'stand', away: true })], [], { a: '#4b2a8a', b: '#f2c324' }],
+    ['teamedit', 'teams', [P('PHI', { x: -0.75, ry: 0.4, pose: 'stand' }), P('SJS', { x: 0.75, ry: -0.4, pose: 'stand' })], [], { a: '#ff6a1a', b: '#00a3ad' }],
+    ['jersey', 'teams', [P('NSH', { x: -0.8, ry: 0.5, pose: 'stand' }), P('NSH', { x: 0.8, ry: -0.5, pose: 'stand', away: true })], [], { a: '#4b2a8a', b: '#f2c324' }],
     ['equipment', 'customHead', [{ ...me, x: -1.0, ry: -0.5, pose: 'stand' }], [], { a: '#58c8ff', b: '#ffffff' }],
     ['arena', 'wide', [], [], { a: '#9b6bff', b: '#ff3a5c' }],
     ['stats', 'modes', [P(h, { x: 0.9, ry: -0.4, pose: 'celebrate' })], [], { a: '#58c8ff', b: '#ffc82e' }],
     ['records', 'trophy', [], [{ kind: 'trophy', x: 0.8 }], { a: '#ffc82e', b: '#ffffff' }],
     ['highlights', 'modes', [P(a, { x: 1.6, z: -0.6, ry: -0.8, pose: 'celebrate', away: true }), P(h, { x: -0.2, z: -2.5, ry: 0, goalie: true })], [{ kind: 'net', x: -0.2, z: -3.2 }], { a: '#ff3a5c', b: '#ffc82e' }],
-    ['settings', 'customGear', [P('CLE', { x: -1.0, ry: -1.1, pose: 'ready' })], [{ kind: 'pucks', x: -0.5, z: 0.7 }], { a: '#d6262f', b: '#58c8ff' }],
-    ['credits', 'plain', [P('HFX', { x: -0.8, ry: 0.3, pose: 'stand' }), P('ANC', { x: 0.8, ry: -0.3, pose: 'stand' })], [], { a: '#58c8ff', b: '#7fd3ff' }]
+    ['settings', 'customGear', [P('DET', { x: -1.0, ry: -1.1, pose: 'ready' })], [{ kind: 'pucks', x: -0.5, z: 0.7 }], { a: '#d6262f', b: '#58c8ff' }],
+    ['merch', 'wide', [], [], { a: '#ffc82e', b: '#58c8ff' }],
+    ['credits', 'plain', [P('SEA', { x: -0.8, ry: 0.3, pose: 'stand' }), P('VAN', { x: 0.8, ry: -0.3, pose: 'stand' })], [], { a: '#58c8ff', b: '#7fd3ff' }]
   ];
 }
 export function buildArt(onProgress) {
@@ -106,12 +107,12 @@ export const artStyle = id => (ART[id] ? `background-image:url(${ART[id]})` : `b
 // ---------- stage helpers ----------
 export function heroLineup() {
   const t = TM[state.home];
-  return [{ team: t, info: { name: customPro.name, num: customPro.num }, custom: customPro, x: 0, ry: -0.35, pose: 'ready' }];
+  return [{ team: t, info: { name: customPro.name, num: customPro.num }, custom: customPro, x: 0, ry: customPro.hand==='L'?-.75:.09, pose: 'ready' }];
 }
 export function stageHome() {
   const t = TM[state.home];
   stage.setLineup(heroLineup());
-  stage.setMood({ a: t.c === '#17181c' ? t.d : t.c, b: t.d, led: `${t.full.toUpperCase()}  ·  BLUELINE 27`, board: { label: 'SEASON 27' } });
+  stage.setMood({ a: t.c === '#17181c' ? t.d : t.c, b: t.d, led: `${t.full.toUpperCase()}  ·  CHEL 27`, board: { label: 'SEASON 27' } });
   stage.setShot('home');
 }
 export function stageMatchup(shot = 'teams') {

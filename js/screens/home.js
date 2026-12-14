@@ -54,7 +54,7 @@ function rail(tab) {
     h('b', {}, s.gp ? `${s.w}-${s.l}-${s.otl} · LV ${lv.lv}` : 'No games played yet'),
     h('p', {}, s.gp ? `${s.gf} goals for, ${s.ga} against across ${s.gp} game${s.gp === 1 ? '' : 's'}.` : 'Finish a Quick Play or Tournament game and it will be recorded here.')));
   cards.push(h('button', { class: 'f news', 'data-key': 'n-build', 'data-a': '', onclick: () => go('credits', { roadmap: true }) },
-    h('small', {}, 'Build notes'), h('b', {}, 'Phase 1 · Presentation'), h('p', {}, 'New menus, original league, 3D stage and soundtrack. See the full roadmap.')));
+    h('small', {}, 'Build notes'), h('b', {}, 'Skater update'), h('p', {}, 'New player models, skating strides and edge work. View all six phases.')));
   return h('aside', { class: 'rail' }, h('div', { class: 'rail-h', 'data-a': '' }, h('span', { class: 'kicker' }, 'Featured')), cards);
 }
 

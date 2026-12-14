@@ -14,7 +14,7 @@ const PALETTE = [
 ];
 const SHAPES = { shield: 'Shield', roundel: 'Roundel', hex: 'Hexagon', diamond: 'Diamond', banner: 'Banner' };
 const EMBLEMS = { wave: 'Wave', tower: 'Tower', hammer: 'Hammer', anchor: 'Anchor', peak: 'Peak', bolt: 'Bolt', horns: 'Horns', orbit: 'Orbit', flake: 'Snowflake', flame: 'Flame', star: 'Star', chevron: 'Chevrons', crown: 'Crown' };
-let cat = 0, id = 'VIC', t = 0;
+let cat = 0, id = 'TOR', t = 0;
 
 const edit = () => (save.teamEdits[id] = save.teamEdits[id] || {});
 const withPalette = cur => (PALETTE.some(p => p[0] === cur) ? PALETTE : [[cur, 'Original'], ...PALETTE]);
@@ -110,5 +110,5 @@ register('teamedit', {
     build(); apply();
     ctx.onTab = d => { cat = (cat + d + CATS.length) % CATS.length; uiSound('tab'); build(); };
   },
-  leave() { persist(); window.dispatchEvent(new Event('blueline:refresh')); }
+  leave() { persist(); window.dispatchEvent(new Event('chel:refresh')); }
 });

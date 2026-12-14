@@ -61,7 +61,7 @@ function playNext() {
 }
 
 register('tournament', {
-  title: 'Continental Cup', kicker: 'Tournament',
+  title: 'Chel Cup', kicker: 'Tournament',
   hints: [['NAV', 'Navigate'], ['A', 'Select'], ['Y', 'Play next game'], ['B', 'Back']],
   render(el) {
     if (!state.bracket && save.bracket) state.bracket = save.bracket;
@@ -74,7 +74,7 @@ register('tournament', {
     stage.setMood({ a: '#ffc82e', b: TM[me].c, board: { label: 'CONTINENTAL CUP' } });
     stage.setShot('plain');
     const status = br.champ
-      ? (br.champ === me ? `Champions! ${TM[me].full} lift the Continental Cup.` : `${TM[br.champ].full} won the Cup. Start a new bracket to try again.`)
+      ? (br.champ === me ? `Champions! ${TM[me].full} lift the Chel Cup.` : `${TM[br.champ].full} won the Cup. Start a new bracket to try again.`)
       : alive ? `${ROUNDS[br.round]} · ${TM[me].name} vs ${TM[opp].name}` : 'Eliminated.';
     const head = h('div', { class: 'br-head' },
       h('div', { 'data-a': '' }, h('div', { class: 'kicker' }, `Your team · ${TM[me].full}`), h('div', { class: 'h-l', style: { marginTop: '.4rem' } }, status)),

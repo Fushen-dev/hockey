@@ -1,3 +1,21 @@
+import { fitSkater } from './skater.js';
+import skateData from '../assets/skate.js';
+
+let skateGeometry;
+function equipSkate(leg, boot, height) {
+  if (!skateGeometry) {
+    skateGeometry = Object.values(skateData).map(vertices => {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+      geo.computeVertexNormals();
+      return geo;
+    });
+  }
+  const materials = [boot, mat('#e6edf6', .52), mat('#9aafc6', .26, .56)];
+  skateGeometry.forEach((geo, i) => {
+    addMesh(leg, geo, materials[i], 0, -height, 0, i === 0).name = 'Skate-' + i;
+  });
+}
 import { STICK_MODELS } from './data.js';
 
 export let engine = null;
@@ -36,7 +54,8 @@ export function initEngine() {
   container.append(engine.renderer.domElement);
 
   // Arena Lighting
-  engine.scene.add(new THREE.HemisphereLight(0xeef7ff, 0x1d2b44, 0.95));
+  engine.hemi = new THREE.HemisphereLight(0xeef7ff, 0x1d2b44, 0.95);
+  engine.scene.add(engine.hemi);
   const mainLight = new THREE.DirectionalLight(0xffffff, 1.1);
   mainLight.position.set(-8, 24, 15);
   mainLight.castShadow = true;
@@ -46,19 +65,28 @@ export function initEngine() {
   mainLight.shadow.camera.top = 14;
   mainLight.shadow.camera.bottom = -14;
   engine.scene.add(mainLight);
+  engine.mainLight = mainLight;
 
   const rimLight = new THREE.DirectionalLight(0x88ccff, 0.65);
   rimLight.position.set(10, 18, -15);
   engine.scene.add(rimLight);
+  engine.rimLight = rimLight;
 
   // Arena entrance lighting: animated moving-color beams and roofline strobes.
   engine.entranceLights = [];
-  for (const [x, z, color] of [[-15, -8, 0x39aaff], [15, -8, 0xff3158], [-15, 8, 0xffd34d], [15, 8, 0x7b5cff]]) {
-    const spot = new THREE.SpotLight(color, 0, 34, Math.PI / 5, 0.55, 1.4);
-    spot.position.set(x, 13, z);
+  engine.beams = [];
+  for (const [x, z, color] of [[-15, -8, 0x39aaff], [15, -8, 0xff3158], [-15, 8, 0xffd34d], [15, 8, 0x7b5cff], [0, -10, 0xffffff], [0, 10, 0xffffff]]) {
+    const spot = new THREE.SpotLight(color, 0, 44, Math.PI / 6, 0.6, 1.2);
+    spot.position.set(x, 14, z);
     spot.target.position.set(x * 0.45, 0, z * 0.35);
     engine.scene.add(spot, spot.target);
     engine.entranceLights.push(spot);
+    // visible volumetric-style cone from the lamp to the ice (additive, shown only in the pregame show)
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(3.2, 14, 20, 1, true), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    cone.geometry.translate(0, -7, 0); // apex at origin, opens downward
+    cone.visible = false;
+    engine.scene.add(cone);
+    engine.beams.push({ cone, spot });
   }
   engine.iceWash = new THREE.PointLight(0x58c8ff, 0, 24, 2);
   engine.iceWash.position.set(0, 8, 0);
@@ -83,7 +111,7 @@ export function initEngine() {
   const ac = adCan.getContext('2d');
   ac.fillStyle = '#0b1e44'; ac.fillRect(0, 0, 2048, 64);
   ac.fillStyle = '#ffffff'; ac.textBaseline = 'middle'; ac.font = 'italic 800 40px Barlow Condensed, Arial Narrow, sans-serif';
-  for (let i = 0; i < 4; i++) ac.fillText('BLUELINE 27  \u00b7  CONTINENTAL ICE LEAGUE  \u00b7  ', 12 + i * 512, 34);
+  for (let i = 0; i < 4; i++) ac.fillText('CHEL 27  \u00b7  CONTINENTAL ICE LEAGUE  \u00b7  ', 12 + i * 512, 34);
   engine.adCtx = ac; engine.adTex = new THREE.CanvasTexture(adCan);
   const adMat = new THREE.MeshBasicMaterial({ map: engine.adTex });
   for (const [w, x, z, ry] of [[39.4, 0, -9.78, 0], [39.4, 0, 9.78, Math.PI], [19.4, -19.68, 0, Math.PI / 2], [19.4, 19.68, 0, -Math.PI / 2]]) {
@@ -149,7 +177,7 @@ export function initEngine() {
   }
 
   // Stepped seating bowl with spectators on every row
-  const seatMat = mat('#16264a', 0.9);
+  const seatMat = engine.seatMat = mat('#16264a', 0.9);
   const cPos = [], cBaseY = [], cRoll = [];
   const ROWS = 11;
   const addPeople = (x, y, z) => { if (Math.random() < 0.88) { cPos.push(x, y, z); cBaseY.push(y); cRoll.push(Math.random()); } };
@@ -235,6 +263,14 @@ export function createSkater(team, info, goalie = false, custom = null, away = f
   const root = new THREE.Group();
   if (engine) engine.scene.add(root);
 
+  if (!goalie && fitSkater(root,team,info,custom,away)) {
+    Object.assign(root.userData, {
+      goalie, team, info, vel:new THREE.Vector3(), stamina:100, downTimer:0, pokeTimer:0,
+      dekeTimer:0, checkTimer:0, shotAnim:0, saveTimer:0, pickupCd:0, aiCd:0, penTimer:0, gameObject:true
+    });
+    return root;
+  }
+
   const jcol = custom && custom.jersey ? custom.jersey : away ? (team.awayJersey || '#f2f5f8') : team.c;
   const tcol = away ? team.c : team.d;
   const jersey = mat(jcol, 0.62);
@@ -244,14 +280,13 @@ export function createSkater(team, info, goalie = false, custom = null, away = f
   const pantsCol = custom && custom.pants ? custom.pants : _lumHex(team.d) < 0.3 ? team.d : '#141b28';
   const pants = mat(pantsCol, 0.6);
   const white = mat('#eef2f6', 0.45);
-  const steel = mat('#d9e6f2', 0.18, 0.9);
   const skin = mat(custom && custom.skin ? custom.skin : info && info.skin ? info.skin : '#c99474', 0.7);
   const helmCol = goalie ? '#eef2f6' : custom && custom.helm ? custom.helm : away ? team.c : team.d;
   const helmet = mat(helmCol, 0.32, 0.15);
   const gloveColor = custom ? (custom.gear === 'black' ? '#15181c' : custom.gear === 'white' ? '#f1f5f9' : tcol) : tcol;
   const gloveMat = mat(gloveColor, 0.5);
   const cuffMat = mat(_lumHex(gloveColor) > 0.6 ? team.c : '#f1f5f9', 0.5);
-  const visorMat = new THREE.MeshStandardMaterial({ color: custom ? custom.visor : '#9edcf4', roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.32 });
+  const visorMat = new THREE.MeshStandardMaterial({ color: custom ? custom.visor : '#9edcf4', roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.22 });
   const skateMat = custom && custom.gear === 'white' ? white : custom && custom.skates ? mat(custom.skates, 0.4, 0.15) : mat('#101318', 0.35, 0.2);
   const stickSpec = custom && STICK_MODELS[custom.stick] ? STICK_MODELS[custom.stick] : null;
   const stickMat = mat(stickSpec ? stickSpec.shaft : '#2f353d', 0.35, 0.25);
@@ -259,6 +294,11 @@ export function createSkater(team, info, goalie = false, custom = null, away = f
   const tapeMat = mat(custom ? custom.tape : '#111111', 0.8);
   const W = goalie ? 1.14 : 1;
 
+  // Shared procedural equipment detailing for both the menu stage and match engine.
+  const seam = mat('#252b35', 0.85);
+  const fabric = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#888'; x.fillRect(0,0,64,64); x.fillStyle = '#aaa'; for(let y=0;y<64;y+=4) for(let i=0;i<64;i+=4) x.fillRect(i+(y%8?1:0),y,2,1); return c; })());
+  fabric.wrapS = fabric.wrapT = THREE.RepeatWrapping; fabric.repeat.set(12, 8);
+  jersey.bumpMap = fabric; jersey.bumpScale = 0.012;
   // ---- legs (pivot at hip) ----
   const legs = [], arms = [];
   for (const s of [-1, 1]) {
@@ -280,10 +320,8 @@ export function createSkater(team, info, goalie = false, custom = null, away = f
       addMesh(leg, new THREE.SphereGeometry(0.09, 10, 8), pants, 0, -0.31, 0.03, false).scale.set(1, 0.8, 0.9); // knee
     }
     // skate
-    addBox(leg, 0.11, 0.14, 0.27, skateMat, 0, -0.75, 0.04);
-    addBox(leg, 0.1, 0.05, 0.08, skateMat, 0, -0.69, -0.08, false);           // heel
-    addBox(leg, 0.03, 0.05, 0.3, mat('#e7ecf2', 0.4), 0, -0.835, 0.04, false); // holder
-    addBox(leg, 0.012, 0.03, 0.32, steel, 0, -0.865, 0.04, false);              // steel
+    equipSkate(leg, skateMat, 0.86);
+    if (goalie) for (let i=0;i<3;i++) addBox(leg, 0.258, 0.012, 0.012, seam, 0, -0.42-i*0.12, 0.164, false);
     legs.push(leg);
   }
 
@@ -301,17 +339,33 @@ export function createSkater(team, info, goalie = false, custom = null, away = f
   addMesh(root, _lathe([[0.336, 1.42], [0.345, 1.45], [0.305, 1.53], [0.165, 1.59], [0.0, 1.61]], 32), trim, 0, 0.004, 0, false).scale.set(W * 1.01, 1, 0.71);
   // chest crest + back name/number
   {
-    const fg = _lumHex(jcol) > 0.6 ? (away ? team.c : team.d) : '#ffffff';
-    const crest = new THREE.Mesh(new THREE.PlaneGeometry(0.27, 0.27), new THREE.MeshStandardMaterial({ map: _crestTex(team.a, away ? jcol : tcol, fg), transparent: true, roughness: 0.6 }));
-    crest.position.set(0, 1.23, 0.207 * (goalie ? 1.08 : 1)); root.add(crest);
+    // Match the jersey profile so the badge and back number stay on the fabric.
+    function jerseyPatch(size, center) {
+      const patch = new THREE.PlaneGeometry(size, size, 12, 12);
+      const pos = patch.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const y = center + pos.getY(i);
+        const j = torsoPts.findIndex(p => p[1] >= y);
+        const [r0,y0] = torsoPts[j-1], [r1,y1] = torsoPts[j];
+        const r = r0 + (r1-r0)*(y-y0)/(y1-y0);
+        const angle = pos.getX(i)/(W*r);
+        pos.setXYZ(i, W*r*Math.sin(angle), y, .7*r*Math.cos(angle)+.006);
+      }
+      patch.computeVertexNormals();
+      return patch;
+    }
+    const badgeColor = away ? jcol : tcol;
+    const fg = _lumHex(badgeColor) > .55 ? '#07182c' : '#ffffff';
+    const crest = new THREE.Mesh(jerseyPatch(.27, 1.23), new THREE.MeshStandardMaterial({ map: _crestTex(team.a, away ? jcol : tcol, fg), transparent: true, roughness: 0.6 }));
+    root.add(crest);
     const L = _lumHex(jcol);
     const nc = document.createElement('canvas'); nc.width = nc.height = 128;
     const x = nc.getContext('2d'); x.textAlign = 'center'; x.fillStyle = L > 0.6 ? tcol : '#ffffff';
     x.font = '800 24px Saira Condensed, Arial Narrow, Arial, sans-serif';
     x.fillText(String(info.name || '').trim().split(/\s+/).pop().toUpperCase().slice(0, 12), 64, 24);
     x.font = '800 86px Saira Condensed, Arial Narrow, Arial, sans-serif'; x.lineWidth = 6; x.strokeStyle = L > 0.6 ? '#ffffff' : tcol; x.strokeText(String(info.num), 64, 110); x.fillText(String(info.num), 64, 110);
-    const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.38), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(nc), transparent: true }));
-    tag.position.set(0, 1.25, -0.212 * (goalie ? 1.08 : 1)); tag.rotation.y = Math.PI; root.add(tag);
+    const tag = new THREE.Mesh(jerseyPatch(.36, 1.24), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(nc), transparent: true }));
+    tag.rotation.y = Math.PI; root.add(tag);
   }
   // neck, head, helmet
   addMesh(root, new THREE.CylinderGeometry(0.075, 0.085, 0.1, 12), skin, 0, 1.62, 0);
@@ -323,12 +377,18 @@ export function createSkater(team, info, goalie = false, custom = null, away = f
     cage.position.set(0, 1.74, 0.04); cage.rotation.y = Math.PI / 2 - Math.PI / 2; root.add(cage);
     addBox(root, 0.2, 0.14, 0.05, white, 0, 1.6, 0.11, false); // throat guard
   } else {
-    const h = addMesh(root, new THREE.SphereGeometry(0.152, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), helmet, 0, 1.75, -0.005);
+    const h = addMesh(root, new THREE.SphereGeometry(0.152, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.47), helmet, 0, 1.75, -0.005);
     h.scale.set(0.98, 1.0, 1.14);
     for (const s of [-1, 1]) addBox(root, 0.03, 0.08, 0.09, helmet, s * 0.14, 1.72, 0.0, false); // ear guards
     addBox(root, 0.2, 0.02, 0.05, helmet, 0, 1.77, 0.14, false); // brim
     const visor = new THREE.Mesh(new THREE.CylinderGeometry(0.158, 0.162, 0.075, 18, 1, true, -1.05, 2.1), visorMat);
     visor.position.set(0, 1.725, 0.005); visor.scale.z = 1.12; root.add(visor);
+    for (const s of [-1,1]) {
+      addMesh(root, new THREE.SphereGeometry(0.017, 10, 8), white, s*0.047, 1.735, 0.121, false).scale.set(1.15,0.6,0.35);
+      addMesh(root, new THREE.SphereGeometry(0.009, 8, 6), seam, s*0.047, 1.735, 0.128, false);
+      addBox(root, 0.012, 0.075, 0.012, dark, s*0.115, 1.665, 0.045, false);
+    }
+    addMesh(root, new THREE.SphereGeometry(0.026, 10, 8), skin, 0, 1.704, 0.128, false).scale.set(0.7,1.1,0.8);
     if (custom) { // hair under the helmet + facial hair (Create-a-Player)
       const hairMat = mat(custom.hairColor || '#3b2a1e', 0.9);
       const hair = custom.hair || 'short';
@@ -366,6 +426,7 @@ export function createSkater(team, info, goalie = false, custom = null, away = f
       addBox(arm, 0.12, 0.11, 0.15, gloveMat, 0, -0.45, 0.03);
       addBox(arm, 0.122, 0.03, 0.152, cuffMat, 0, -0.415, 0.03, false);
     }
+    if (!goalie) for(let i=0;i<3;i++) addMesh(arm, new THREE.SphereGeometry(0.035, 8, 6), gloveMat, -0.037+i*0.037, -0.46, 0.095, false).scale.set(0.8,1.5,0.65);
     arms.push(arm);
   }
 
@@ -414,7 +475,8 @@ export function createRef(idx) {
     leg.position.set(s * 0.16, 0.66, 0);
     root.add(leg);
     addMesh(leg, new THREE.CylinderGeometry(0.095, 0.11, 0.44, 10), black, 0, -0.14, 0);
-    addBox(leg, 0.12, 0.1, 0.3, black, 0, -0.39, 0.07);
+    addBox(leg, 0.135, 0.28, 0.15, black, 0, -0.37, 0);
+    equipSkate(leg, black, 0.66);
     legs.push(leg);
   }
 
@@ -429,6 +491,7 @@ export function createRef(idx) {
     root.add(arm);
     addMesh(arm, new THREE.CylinderGeometry(0.08, 0.1, 0.38, 10), stripe, 0, -0.15, 0);
     addBox(arm, 0.14, 0.1, 0.14, orange, 0, -0.12, 0);
+    addMesh(arm, new THREE.SphereGeometry(0.065, 10, 8), skin, 0, -0.39, 0);
     arms.push(arm);
   }
 
@@ -473,7 +536,7 @@ export function paintIce(home) {
   for (let z = -9.6; z < 9.6; z += 0.6) c.fillRect(X(0) - 0.03 * S, Z(z), 0.06 * S, 0.3 * S);
   ring(0, 0, 2.3, blue, 0.1); dot(0, 0, 0.34, blue);
   c.textAlign = 'center'; c.font = 'italic 800 140px Saira Condensed, Barlow Condensed, Impact, sans-serif';
-  c.globalAlpha = 0.85; c.fillStyle = home ? home.c : blue; c.fillText(home ? home.a : 'CIL', X(0), Z(0) + 48); c.globalAlpha = 1;
+  c.globalAlpha = 0.85; c.fillStyle = home ? home.c : blue; c.fillText(home ? home.a : 'CHEL', X(0), Z(0) + 48); c.globalAlpha = 1;
   for (const fx of [-13.5, 13.5]) for (const fz of [-5.2, 5.2]) { ring(fx, fz, 1.9, red, 0.1); dot(fx, fz, 0.22, red); }
   for (const fx of [-5.5, 5.5]) for (const fz of [-4.5, 4.5]) dot(fx, fz, 0.22, red);
   engine.iceTex.needsUpdate = true;
@@ -490,8 +553,23 @@ export function scratchIce(x0, z0, x1, z1) {
 export function flushIce() { if (engine && engine.iceDirty) { engine.iceTex.needsUpdate = true; engine.iceDirty = false; } }
 
 // Arena theming (Phase 1): board branding, kick-plate trim and lighting tint. Architecture per arena is Phase 4.
+// Per-style architecture (Phase 4): each arena style adds its own roof, trim and lighting pieces.
+const ARENA_STYLE = {
+  // Structure sits outside the rink footprint and only on the far side / ends, so no game camera's view is blocked.
+  harbor:  { seats: '#17304d', build(g) { const glass = new THREE.MeshBasicMaterial({ color: '#7fd3ff', transparent: true, opacity: 0.35 }); for (const s of [-1, 1]) addBox(g, 0.3, 3.2, 40, glass, s * 32.6, 9.5, 0, false); const steel = mat('#6c7a89', 0.4, 0.7); for (const s of [-1]) { addBox(g, 64, 0.5, 0.4, steel, 0, 16, s * 24.5, false); addBox(g, 0.4, 0.5, 48, steel, s * 33.5, 16, 0, false); for (let x = -28; x <= 28; x += 7) addBox(g, 0.3, 5, 0.3, steel, x, 13.5, s * 24.5, false); } } },
+  citadel: { seats: '#2a1d2e', build(g, a, t) { const stone = mat('#8d8a84', 0.9); for (let x = -26; x <= 26; x += 6.5) for (const s of [-1]) addMesh(g, new THREE.CylinderGeometry(0.55, 0.65, 11, 10), stone, x, 6.5, s * 23.2, false); const ban = mat(t ? t.c : '#6e1630', 0.8); for (let x = -18; x <= 18; x += 9) addBox(g, 2.2, 4, 0.1, ban, x, 11.5, -23, false); } },
+  foundry: { seats: '#3a1a14', build(g) { const iron = mat('#2a2522', 0.6, 0.6); const brick = mat('#6b2e22', 0.95); for (const s of [-1]) { addBox(g, 62, 5, 0.6, brick, 0, 13, s * 24, false); addBox(g, 64, 0.35, 0.35, iron, 0, 16.2, s * 23.4, false); addBox(g, 0.35, 0.35, 48, iron, s * 33.2, 16.2, 0, false); for (let x = -27; x <= 27; x += 4.5) { addBox(g, 0.25, 3.2, 0.25, iron, x, 17.6, s * 23.4, false); addBox(g, 3.2, 0.2, 0.2, iron, x + 1.6, 17.9, s * 23.4, false).rotation.z = 0.8; } } } },
+  garden:  { seats: '#14301f', build(g) { const wood = mat('#7a5230', 0.8); for (const s of [-1]) { addBox(g, 66, 0.7, 0.6, wood, 0, 15, s * 24, false); addBox(g, 0.6, 0.7, 50, wood, s * 33.4, 15, 0, false); for (let x = -30; x <= 30; x += 6) addBox(g, 0.5, 6, 0.5, wood, x, 12, s * 24, false); } } },
+  dome:    { seats: '#1d1640', build(g, a) { const ring = new THREE.Mesh(new THREE.TorusGeometry(28, 0.4, 8, 96), new THREE.MeshBasicMaterial({ color: a.kick })); ring.rotation.x = Math.PI / 2; ring.position.y = 14.5; ring.scale.set(1.25, 0.95, 1); g.add(ring); const r2 = ring.clone(); r2.position.y = 17; r2.scale.set(1.32, 1.02, 1); g.add(r2); } }
+};
 export function applyArena(arena, homeTeam) {
   if (!engine || !arena) return;
+  if (engine.arenaDecor) engine.scene.remove(engine.arenaDecor);
+  const style = ARENA_STYLE[arena.style || arena.id] || ARENA_STYLE.citadel;
+  engine.arenaDecor = new THREE.Group();
+  style.build(engine.arenaDecor, arena, homeTeam);
+  engine.scene.add(engine.arenaDecor);
+  if (engine.seatMat) engine.seatMat.color.set(arena.seats || style.seats);
   engine.scene.background.set(arena.sky);
   engine.scene.fog.color.set(arena.sky);
   if (engine.kickMat) engine.kickMat.color.set(arena.kick);
@@ -499,8 +577,9 @@ export function applyArena(arena, homeTeam) {
     const ac = engine.adCtx;
     ac.fillStyle = '#0b1220'; ac.fillRect(0, 0, 2048, 64);
     ac.fillStyle = '#ffffff'; ac.textBaseline = 'middle'; ac.font = 'italic 800 40px Saira Condensed, Barlow Condensed, Arial Narrow, sans-serif';
-    const msg = `${arena.name.toUpperCase()}  \u00b7  ${homeTeam ? homeTeam.full.toUpperCase() : 'BLUELINE 27'}  \u00b7  `;
+    const msg = `${arena.name.toUpperCase()}  \u00b7  ${homeTeam ? homeTeam.full.toUpperCase() : 'CHEL 27'}  \u00b7  `;
     let x = 12; for (let i = 0; i < 8 && x < 2048; i++) { ac.fillStyle = i % 2 ? arena.kick : '#ffffff'; ac.fillText(msg, x, 34); x += ac.measureText(msg).width; }
     engine.adTex.needsUpdate = true;
   }
 }
+

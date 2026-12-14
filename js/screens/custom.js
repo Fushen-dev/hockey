@@ -3,11 +3,15 @@ import { TM, state, customPro, STICK_MODELS } from '../data.js';
 import { persist } from '../store.js';
 import * as stage from '../stage.js';
 import { uiSound } from '../menuaudio.js';
+import { car } from '../career.js';
 
-const CATS = ['Profile', 'Body', 'Appearance', 'Equipment', 'Attributes'];
-const SHOT = ['custom', 'custom', 'customHead', 'customGear', 'custom'];
+const CATS = ['Profile', 'Body', 'Appearance', 'Equipment', 'Attributes', 'Motion'];
+const SHOT = ['custom', 'custom', 'customHead', 'customGear', 'custom', 'motion'];
 const DEFAULT = JSON.parse(JSON.stringify(customPro));
-let cat = 0, t = 0;
+let cat = 0, t = 0, preview='Stride', rate=1;
+const actions=[['Stride','Forward stride'],['Reverse','Backward C-cuts'],['CrossLeft','Left crossover'],
+  ['CrossRight','Right crossover'],['Brake','Hockey stop'],['Handle','Stickhandling'],['Reach','Poke check'],
+  ['Windup','Windup'],['Release','Follow-through'],['Check','Body check'],['Salute','Celebration'],['Idle','At rest']];
 
 export const ovrOf = p => Math.round((p.spd * 1.1 + p.sht + p.chk * 0.8 + p.hnd * 1.1) / 4);
 const SKIN = [['#f1c7a5', 'Tone 1'], ['#e0ac86', 'Tone 2'], ['#c99474', 'Tone 3'], ['#a8714f', 'Tone 4'], ['#7d4f35', 'Tone 5'], ['#53321f', 'Tone 6']];
@@ -17,7 +21,7 @@ const COLOURS = [['', 'Team colour'], ['#11151c', 'Matte black'], ['#f2f5f8', 'W
 function refresh() {
   clearTimeout(t);
   t = setTimeout(() => {
-    stage.setLineup([{ team: TM[state.home], info: { name: customPro.name, num: customPro.num }, custom: customPro, x: -1.0, ry: 0, pose: 'stand', spin: true }]);
+    stage.setLineup([{ team: TM[state.home], info: { name: customPro.name, num: customPro.num }, custom: customPro, x: -1.0, ry: cat===5?-.48:0, pose: 'stand', spin: true, clip:cat===5?preview:null, rate:cat===5?rate:1 }]);
   }, 40);
 }
 
@@ -59,6 +63,7 @@ register('custom', {
       CATS.forEach((c, i) => bar.append(h('button', { class: 'cat' + (i === cat ? ' on' : ''), onclick: () => { cat = i; build(); } }, c)));
       bar.append(h('span', { class: 'tab-k k-RB' }, 'E'));
       stage.setShot(SHOT[cat]);
+      refresh();
       list.innerHTML = '';
       const P = customPro;
       const R = (key, label, options, desc2) => optRow({ key, label, options, get: () => P[key], set: v => (P[key] = v), onChange: ch, desc: desc2 });
@@ -90,10 +95,20 @@ register('custom', {
         R('jersey', 'Jersey override', COLOURS, 'Leave on Team colour to wear whatever uniform the team is dressed in.'),
         R('pants', 'Pants', [['', 'Default'], ['#11151c', 'Black'], ['#f2f5f8', 'White'], ['#5a1d23', 'Maroon']])
       ];
-      if (cat === 4) rows = [
+      if (cat === 4 && car()) rows = [
+        ...[['spd', 'Skating speed'], ['sht', 'Shot power'], ['chk', 'Checking'], ['hnd', 'Puck handling']].map(([k, l]) => optRow({ key: k, label: l, options: [[P[k], String(P[k])]], get: () => P[k], set: () => {}, lock: 'Career' })),
+        h('div', { class: 'desc-box', style: { margin: '1rem' } }, 'Your Player Career is active, so ratings grow only through Player Development (skill points earned in games).'),
+        btn('Open Player Development', () => go('development'), 'primary', { key: 'godev' })
+      ];
+      else if (cat === 4) rows = [
         ...[['spd', 'Skating speed', 'Top speed and acceleration on the ice.'], ['sht', 'Shot power', 'How hard your wrist and slap shots come off the stick.'], ['chk', 'Checking', 'Strength of your body checks and fighting.'], ['hnd', 'Puck handling', 'Deking and passing control.']].map(([k, l, d2]) =>
           sliderRow({ key: k, label: l, min: 60, max: 99, step: 1, get: () => P[k], set: v => (P[k] = v), fmt: v => Math.round(v), onChange: ch, desc: d2 })),
-        h('div', { class: 'desc-box', style: { margin: '1rem' } }, 'These ratings drive your skater in every game mode today. Earned progression (instead of free sliders) comes with Player Development in Phase 5.')
+        h('div', { class: 'desc-box', style: { margin: '1rem' } }, 'These ratings drive your skater in every game mode. Start a Player Career to earn upgrades through Player Development instead.')
+      ];
+      if (cat === 5) rows = [
+        optRow({key:'motion',label:'Movement',options:actions,get:()=>preview,set:v=>{preview=v;stage.previewMotion(v,rate);},desc:'Drag the player to see how the edges, knees and hands move together.'}),
+        optRow({key:'rate',label:'Playback',options:[[0,'Paused'],[.25,'Quarter speed'],[.5,'Half speed'],[1,'Real time']],get:()=>rate,set:v=>{rate=v;stage.previewMotion(preview,v);},desc:'Slow the animation or pause to check your stance. This only affects the preview.'}),
+        btn('Rotate 45°',()=>stage.nudgeYaw(Math.PI/4),'',{key:'rotate'})
       ];
       rows.forEach(r => { list.append(r); if (r.dataset && r.dataset.desc === undefined && r.classList.contains('opt')) r.dataset.desc = ''; });
       const f = list.querySelector('.f'); if (f) setFocus(f, true);
@@ -102,7 +117,7 @@ register('custom', {
     const showDesc = () => { const f = focused(); desc.textContent = (f && f.dataset.desc) || 'Changes preview instantly. Drag the player (or press X) to rotate.'; };
     el.addEventListener('focusin:ui', showDesc);
     cardEl = h('div', { class: 'pcard', 'data-a': '' });
-    const save = () => { persist(); uiSound('select'); toast('Player saved'); window.dispatchEvent(new Event('blueline:refresh')); };
+    const save = () => { persist(); uiSound('select'); toast('Player saved'); window.dispatchEvent(new Event('chel:refresh')); };
     const right = h('div', { class: 'card-ovr' }, cardEl,
       btn('Save player', save, 'primary', { key: 'save' }),
       btn('Play as this player', () => { save(); go('teams', { mode: 'quick' }); }, '', { key: 'playas' }),
@@ -116,5 +131,5 @@ register('custom', {
     ctx.onTab = d => { cat = (cat + d + CATS.length) % CATS.length; uiSound('tab'); build(); };
     ctx.onAction = k => { if (k === 'X') stage.nudgeYaw(Math.PI / 4); if (k === 'Y') save(); };
   },
-  leave() { stage.enableDrag(false); persist(); }
+  leave() { clearTimeout(t); stage.enableDrag(false); persist(); }
 });

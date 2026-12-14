@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#03060c">
-  <meta name="description" content="BLUELINE 27 — a cinematic browser hockey game with an original league, 3D gameplay and broadcast presentation.">
-  <title>BLUELINE 27 · Pro Hockey</title>
+  <meta name="description" content="CHEL 27 — a cinematic browser hockey game with an original league, 3D gameplay and broadcast presentation.">
+  <title>CHEL 27 · Pro Hockey</title>
   <link rel="preload" href="assets/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cpath d=%22M32 3 58 13c0 26-10 40-26 48C16 53 6 39 6 13Z%22 fill=%22%230b1830%22 stroke=%22%2358c8ff%22 stroke-width=%224%22/%3E%3Cpath d=%22M14 34h36%22 stroke=%22%2358c8ff%22 stroke-width=%226%22/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/shell.css">
   <link rel="stylesheet" href="css/game.css">
   <link rel="stylesheet" href="css/game-skin.css">
@@ -20,9 +21,9 @@
   <!-- Menu application -->
   <div id="app">
     <header id="topbar">
-      <div class="logo" aria-label="Blueline 27">
+      <div class="logo" aria-label="Chel 27">
         <svg viewBox="0 0 64 64" class="logo-mark" aria-hidden="true"><path d="M32 3 58 13c0 26-10 40-26 48C16 53 6 39 6 13Z" fill="#0b1830" stroke="#58c8ff" stroke-width="3"/><path d="M14 34h36" stroke="#58c8ff" stroke-width="5"/><path d="M20 22h24M22 46h20" stroke="#fff" stroke-width="3" opacity=".6"/></svg>
-        <span class="logo-word">BLUE<b>LINE</b></span><span class="logo-yr">27</span>
+        <span class="logo-word">CH<b>EL</b></span><span class="logo-yr">27</span>
       </div>
       <nav id="tabs" role="tablist" aria-label="Main sections"></nav>
       <div id="crumb"></div>
@@ -31,11 +32,12 @@
           <span class="pc-av" id="pcAv"></span>
           <span class="pc-txt"><b id="pcTag">ROOKIE_27</b><small><span id="pcLv">LV 1</span> · <span id="pcRec">0-0-0</span></small><i class="pc-xp"><i id="pcXp"></i></i></span>
         </button>
+        <button id="shopBtn" class="shop-btn" aria-label="Merch store"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Zm3 0a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Shop</span></button>
         <span id="clock" class="clock"></span>
       </div>
     </header>
     <main id="screens"></main>
-    <footer id="hintbar"><div id="hints"></div><div id="ticker" aria-label="League ticker"><b>CIL</b><div class="tk-track"><div id="tickerRun"></div></div></div></footer>
+    <footer id="hintbar"><div id="hints"></div><div id="ticker" aria-label="League ticker"><b>NHL</b><div class="tk-track"><div id="tickerRun"></div></div></div></footer>
   </div>
 
   <!-- 3D gameplay (engine from the original build) -->
@@ -90,15 +92,15 @@
   <!-- Boot / title screen -->
   <div id="boot">
     <div class="boot-inner">
-      <div class="boot-kicker">Continental Ice League · Season 2027–28</div>
-      <h1 class="boot-title"><span>BLUE</span><b>LINE</b><em>27</em></h1>
+      <div class="boot-kicker">National Hockey League · Season 2026–27</div>
+      <h1 class="boot-title"><span>CH</span><b>EL</b><em>27</em></h1>
       <div class="boot-bar"><i id="bootFill"></i></div>
       <div class="boot-status" id="bootStatus">Building arena…</div>
       <button class="boot-press" id="bootPress" disabled>Press any key</button>
     </div>
-    <div class="boot-legal">An original browser hockey game · All teams, players, arenas and music are fictional · Built with Three.js</div>
+    <div class="boot-legal">A fan-made browser hockey game · Not affiliated with or endorsed by the NHL, NHLPA or EA · Built with Three.js</div>
   </div>
-  <noscript><div style="position:fixed;inset:0;display:grid;place-items:center;color:#fff;font:600 18px system-ui">BLUELINE 27 needs JavaScript enabled.</div></noscript>
+  <noscript><div style="position:fixed;inset:0;display:grid;place-items:center;color:#fff;font:600 18px system-ui">CHEL 27 needs JavaScript enabled.</div></noscript>
 
   <script type="module" src="js/main.js"></script>
 </body>

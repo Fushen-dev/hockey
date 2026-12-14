@@ -9,6 +9,7 @@ const MOOD = {
 
 export function openMode(id) {
   const m = MODES[id];
+  if (['franchise', 'career', 'online', 'development'].includes(id)) return go(id);
   if (m.status !== 'live') return go('modeinfo', { mode: id });
   if (id === 'tournament') return go('tournament');
   wipe();

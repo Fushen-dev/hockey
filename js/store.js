@@ -1,25 +1,26 @@
 // Local persistence (localStorage). Profile, settings, career stats, custom player, team edits, key bindings.
-import { state, customPro, TM, TEAM_IDS, applyTeamEdit } from './data.js';
+import { state, customPro, TM, TEAM_IDS, applyTeamEdit, ARENAS } from './data.js';
 
-const KEY = 'blueline27.save.v1';
+const KEY = 'chel27.save.v1';
 
 export const DEFAULT_BINDINGS = {
   up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD',
   shoot: 'Space', pass: 'KeyF', saucer: 'KeyR', deke: 'KeyQ', deke2: 'KeyE',
-  hustle: 'ShiftLeft', backhand: 'KeyB', lift: 'AltLeft', fight: 'KeyG', switch: 'Tab', pause: 'KeyP'
+  hustle: 'ShiftLeft', back: 'KeyC', backhand: 'KeyB', lift: 'AltLeft', fight: 'KeyG', switch: 'Tab', pause: 'KeyP'
 };
 
 export const save = {
-  profile: { tag: 'ROOKIE_27', fav: 'VIC', created: Date.now() },
+  profile: { tag: 'ROOKIE_27', fav: 'TOR', created: Date.now() },
   stats: { gp: 0, w: 0, l: 0, otl: 0, gf: 0, ga: 0, sog: 0, sa: 0, hits: 0, pim: 0, shootoutW: 0, shootoutL: 0, cups: 0, byTeam: {}, log: [] },
   records: { bigWin: null, mostGoals: null, mostShots: null, mostHits: null, streak: 0, bestStreak: 0 },
   settings: {},
   custom: null,
+  arena: null,
   teamEdits: {},
   bindings: { ...DEFAULT_BINDINGS }
 };
 
-const SETTING_KEYS = ['diff', 'periodLen', 'cam', 'rules', 'penalties', 'icing', 'offside', 'fighting', 'puck', 'ind', 'reduceFlash', 'gameSpeed', 'uiScale', 'camShake', 'quality', 'musicVol', 'sfxVol', 'uiVol', 'crowdVol', 'commOn', 'muted', 'home', 'away', 'arena', 'touchForce'];
+const SETTING_KEYS = ['diff', 'periodLen', 'cam', 'rules', 'penalties', 'icing', 'offside', 'fighting', 'injuries', 'puck', 'ind', 'reduceFlash', 'gameSpeed', 'uiScale', 'camShake', 'quality', 'musicVol', 'sfxVol', 'uiVol', 'crowdVol', 'commOn', 'muted', 'home', 'away', 'arena', 'touchForce'];
 
 export function load() {
   try {
@@ -30,14 +31,16 @@ export function load() {
       Object.assign(save.records, d.records || {});
       save.settings = d.settings || {};
       save.custom = d.custom || null;
+      save.arena = d.arena || null;
       save.teamEdits = d.teamEdits || {};
       save.bindings = { ...DEFAULT_BINDINGS, ...(d.bindings || {}) };
     }
   } catch (e) { /* corrupted or blocked storage — start fresh */ }
   SETTING_KEYS.forEach(k => { if (save.settings[k] !== undefined) state[k] = save.settings[k]; });
-  if (!TM[state.home]) state.home = 'VIC';
+  if (!TM[state.home]) state.home = 'TOR';
   if (!TM[state.away] || state.away === state.home) state.away = TEAM_IDS.find(t => t !== state.home);
   if (save.custom) Object.assign(customPro, save.custom);
+  if (save.arena) ARENAS.custom = { ...save.arena, id: 'custom' };
   TEAM_IDS.forEach(id => applyTeamEdit(id, save.teamEdits[id] || null));
 }
 

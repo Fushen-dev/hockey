@@ -4,6 +4,7 @@
 // createSkater() the gameplay engine uses (so uniforms shown in menus match the game).
 
 import { createSkater, mat } from './engine3d.js';
+import { posePlayer, bindReflection, releasePlayer } from './skater.js';
 import { crestURL } from './logos.js';
 
 let S = null; // stage singleton
@@ -15,12 +16,13 @@ const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 // Positions are in metres. The hero stands near the origin facing +z (toward the camera).
 const SHOTS = {
   boot:   { pos: [0.4, 0.55, 9.5],  tgt: [0, 1.6, 0],    fov: 30, exposure: 0.55, cones: 0.5 },
-  home:   { pos: [-1.6, 0.7, 5.7], tgt: [-0.75, 1.2, 0], fov: 31, exposure: 1.0, cones: 1 },
+  home:   { pos: [-1.6, 0.86, 5.7], tgt: [-0.68, 1.0, 0], fov: 28, exposure: 1.0, cones: 1 },
   modes:  { pos: [2.8, 1.1, 6.6],   tgt: [0.9, 1.3, 0],  fov: 32, exposure: 0.95, cones: 1 },
   teams:  { pos: [0, 0.85, 6.4],    tgt: [0, 1.05, 0],   fov: 33, exposure: 1.0, cones: 1 },
   setup:  { pos: [3.2, 1.6, 8.2],   tgt: [1.6, 1.0, 0],  fov: 34, exposure: 0.85, cones: 0.8 },
-  custom: { pos: [-1.25, 1.2, 4.2], tgt: [-1.0, 1.15, 0], fov: 32, exposure: 1.05, cones: 0.9 },
-  customHead: { pos: [-1.15, 1.62, 2.5], tgt: [-1.0, 1.58, 0], fov: 28, exposure: 1.05, cones: 0.9 },
+  motion: { pos: [-1.1, .93, 4.85], tgt: [-1.51, .94, 0], fov: 30, exposure: 1.12, cones: .74 },
+  custom: { pos: [-1.25, 1.2, 4.2], tgt: [-1.49, 1.025, 0], fov: 33, exposure: 1.05, cones: 0.9 },
+  customHead: { pos: [-1.15, 1.62, 2.5], tgt: [-1.22, 1.62, 0], fov: 26, exposure: 1.05, cones: 0.9 },
   customGear: { pos: [-1.35, 1.0, 3.1], tgt: [-1.0, 0.85, 0], fov: 32, exposure: 1.05, cones: 0.9 },
   wide:   { pos: [0, 5.5, 13.5],   tgt: [0, 6.5, -18],  fov: 44, exposure: 1.1, cones: 1.2 },
   plain:  { pos: [0, 2.2, 9.5],     tgt: [0, 1.4, 0],    fov: 34, exposure: 0.6, cones: 0.6 },
@@ -149,7 +151,7 @@ function buildArena() {
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(60, 2.4), new THREE.MeshPhysicalMaterial({ color: '#9fd6ff', transparent: true, opacity: 0.07, roughness: 0.05, metalness: 0.1, depthWrite: false }));
   glass.position.set(0, 2.25, -15); boards.add(glass);
   scene.add(boards);
-  paintLED('BLUELINE 27', '#58c8ff');
+  paintLED('CHEL 27', '#58c8ff');
 
   // Crowd: tiered points rising into darkness, with phone-light twinkles.
   const N = 9000, pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
@@ -225,7 +227,7 @@ async function paintVideoBoard(home, away, label) {
     c.font = 'italic 800 64px Saira Condensed, Arial Narrow, sans-serif'; c.fillText('VS', W / 2, 160);
     c.font = '700 22px Saira Condensed, Arial Narrow, sans-serif'; c.fillStyle = '#cfe3ff'; c.fillText(label || 'TONIGHT', W / 2, 250);
   } else {
-    c.font = 'italic 900 92px Saira Condensed, Arial Narrow, sans-serif'; c.fillText('BLUELINE', W / 2, 160);
+    c.font = 'italic 900 92px Saira Condensed, Arial Narrow, sans-serif'; c.fillText('CHEL', W / 2, 160);
     c.font = '700 26px Saira Condensed, Arial Narrow, sans-serif'; c.fillStyle = '#58c8ff'; c.fillText(label || 'SEASON 27', W / 2, 210);
   }
   S.vbTex.needsUpdate = true;
@@ -262,7 +264,7 @@ function buildLights() {
   scene.add(S.hemi);
   // Key spot on the subject.
   const key = new THREE.SpotLight(0xffffff, 2.2, 30, Math.PI / 9, 0.55, 1.2);
-  key.position.set(-1.5, 11, 4); key.target.position.set(0, 0.9, 0);
+  key.position.set(-3.5, 8, 5.5); key.target.position.set(0, 0.9, 0);
   key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0004; key.shadow.camera.near = 4; key.shadow.camera.far = 20;
   scene.add(key, key.target); S.key = key;
   // Colored rim lights from behind.
@@ -270,7 +272,7 @@ function buildLights() {
   S.rimB = new THREE.SpotLight(0xff3a5c, 3.2, 26, Math.PI / 7, 0.6, 1.3); S.rimB.position.set(6, 6, -6); S.rimB.target.position.set(0, 1.2, 0);
   scene.add(S.rimA, S.rimA.target, S.rimB, S.rimB.target);
   // Soft front fill.
-  S.fill = new THREE.PointLight(0xc9dcff, 1.1, 12, 2); S.fill.position.set(0.5, 1.8, 3.6); scene.add(S.fill);
+  S.fill = new THREE.PointLight(0xdceaff, 1.36, 12, 2); S.fill.position.set(0.5, 1.8, 3.6); scene.add(S.fill);
 
   // Volumetric beams sweeping from the rafters.
   S.cones = [];
@@ -321,7 +323,12 @@ function syncMirror() {
 function rebuildMirror() {
   S.mirror.clear();
   for (const a of [...S.actors.children, ...S.props.children]) {
-    const m = a.clone(true);
+    // Exclude gameplay state and its scene references from Object3D's JSON clone.
+    const state=a.userData;
+    a.userData={rigged:state.rigged};
+    let m;
+    try { m=a.clone(true); } finally { a.userData=state; }
+    bindReflection(m);
     m.traverse(o => { o.castShadow = false; o.receiveShadow = false; if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = (o.material.opacity ?? 1) * 0.42; o.material.depthWrite = false; } });
     S.mirror.add(m);
   }
@@ -329,6 +336,11 @@ function rebuildMirror() {
 
 function pose(root, kind, seed = 0) {
   const u = root.userData;
+  if(u.rigged){
+    u.poseKind=({stand:'Idle',shoot:'Windup',celebrate:'Salute',ready:'Ready',skate:'Stride'})[kind]||'Ready';
+    posePlayer(root,0,u.poseKind);
+    return;
+  }
   const L = u.legs, A = u.arms;
   root.userData.poseKind = kind; root.userData.seed = seed;
   // reset
@@ -361,7 +373,13 @@ function pose(root, kind, seed = 0) {
 function animateActors(dt) {
   const t = S.t;
   S.actors.children.forEach((r, i) => {
-    const u = r.userData; if (!u || !u.base) return;
+    const u = r.userData;
+    if(u.rigged){
+      if(u.rate!==0) posePlayer(r,dt*(u.rate??1),u.poseKind,4.5);
+      r.rotation.y=(u.baseRy||0)+(u.spin?S.drag.yaw:Math.sin(t*.3+i)*.08);
+      return;
+    }
+    if (!u || !u.base) return;
     const ph = t * 1.6 + i * 1.3 + (u.seed || 0);
     const br = Math.sin(ph) * 0.025;
     r.position.y = (u.baseY || 0) + Math.sin(ph) * 0.006;
@@ -380,8 +398,9 @@ function animateActors(dt) {
  * setLineup([{ team, info, x, z, ry, pose, goalie, custom, away, spin, scale }], props)
  * Rebuilds the posed models on the stage.
  */
-export function setLineup(list = [], props = []) {
+export function setLineup(list = [], props = [], temporary = false) {
   if (!S) return;
+  if(!temporary) disposeLineup();
   S.actors.clear(); S.props.clear();
   list.forEach((d, i) => {
     const r = createSkater(d.team, d.info || { name: '', num: '' }, !!d.goalie, d.custom || null, !!d.away);
@@ -389,7 +408,11 @@ export function setLineup(list = [], props = []) {
     r.userData.baseY = 0; r.userData.baseRy = d.ry || 0; r.userData.spin = !!d.spin;
     if (d.scale) r.scale.multiplyScalar(d.scale);
     pose(r, d.pose || (d.goalie ? 'goalie' : 'ready'), i * 0.7);
-    r.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    if(d.clip && r.userData.rigged){
+      r.userData.poseKind=previewClip(r,d.clip); r.userData.rate=d.rate;
+      posePlayer(r,0,r.userData.poseKind,4.5);
+    }
+    r.traverse(o => { if (o.isMesh) { o.castShadow = !o.material.transparent; o.receiveShadow = true; } });
     S.actors.add(r);
   });
   props.forEach(p => {
@@ -399,6 +422,11 @@ export function setLineup(list = [], props = []) {
     S.props.add(m);
   });
   rebuildMirror();
+}
+
+function disposeLineup(){
+  for(const actor of S.actors.children) releasePlayer(actor);
+  for(const mirror of S.mirror.children) releasePlayer(mirror,true);
 }
 
 function makeTrophy() {
@@ -473,6 +501,18 @@ function bindDrag() {
   window.addEventListener('pointerup', () => (S.drag.active = false));
   el.style.touchAction = 'none';
 }
+function previewClip(actor,mode){
+  if(actor.scale.x>=0)return mode;
+  return mode==='CrossLeft'?'CrossRight':mode==='CrossRight'?'CrossLeft':mode;
+}
+export function previewMotion(mode,rate){
+  const actor=S?.actors.children[0];
+  if(!actor?.userData.rigged)return;
+  const u=actor.userData;
+  mode=previewClip(actor,mode); u.poseKind=mode; u.rate=rate;
+  if(rate===0 && u.motion!==mode)posePlayer(actor,0,mode,4.5);
+}
+
 export function nudgeYaw(d) { if (S) S.drag.yaw += d; }
 
 function tick(dt) {
@@ -499,7 +539,7 @@ function tick(dt) {
   // accent colors ease toward targets
   S.accent.lerp(S.accentTo, Math.min(1, dt * 2.5));
   S.accent2.lerp(S.accent2To, Math.min(1, dt * 2.5));
-  S.rimA.color.copy(S.accent); S.rimB.color.copy(S.accent2);
+  S.rimA.color.copy(S.accent).lerp(new THREE.Color('#a6dcff'), .43); S.rimB.color.copy(S.accent2);
   S.halo.material.color.copy(S.accent);
   S.ringMat.color.copy(S.accent).multiplyScalar(0.35);
   S.hemi.color.copy(S.accent).lerp(new THREE.Color('#ffffff'), 0.6);
@@ -551,7 +591,7 @@ export function captureArt(w, h, shotName, lineup, props, mood) {
   const save = { pos: S.cur.pos.clone(), tgt: S.cur.tgt.clone(), fov: S.cur.fov, exp: S.cur.exposure, cones: S.cur.cones };
   const actors = [...S.actors.children], prs = [...S.props.children], mir = [...S.mirror.children];
   const acc = S.accent.clone(), acc2 = S.accent2.clone();
-  setLineup(lineup, props);
+  setLineup(lineup, props, true);
   if (mood) { S.accent.set(mood.a); S.accent2.set(mood.b); S.accentTo.copy(S.accent); S.accent2To.copy(S.accent2); }
   setShot(shotName, true);
   const prevRunning = S.running; S.running = false;
@@ -565,6 +605,7 @@ export function captureArt(w, h, shotName, lineup, props, mood) {
   // restore
   r.setPixelRatio(pr); r.setSize(size.x, size.y, false);
   S.camera.aspect = size.x / size.y; S.camera.updateProjectionMatrix();
+  disposeLineup();
   S.actors.clear(); S.props.clear(); S.mirror.clear();
   actors.forEach(a => S.actors.add(a)); prs.forEach(p => S.props.add(p)); mir.forEach(m => S.mirror.add(m));
   S.accent.copy(acc); S.accent2.copy(acc2);
@@ -574,3 +615,4 @@ export function captureArt(w, h, shotName, lineup, props, mood) {
 }
 
 export const stageReady = () => !!S;
+

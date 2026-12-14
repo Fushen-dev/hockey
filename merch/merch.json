@@ -1,0 +1,44 @@
+{
+  "storeName": "Chel 27 Shop",
+  "currency": "USD",
+  "currencySymbol": "$",
+  "shippingFlat": 4.99,
+  "freeShippingOver": 35,
+  "shippingNote": "Made to order. Ships in 5–7 business days.",
+  "products": [
+    {
+      "id": "sticker",
+      "name": "Chel 27 Die-Cut Sticker",
+      "tagline": "Weatherproof vinyl for laptops, sticks and helmets",
+      "price": 4.99,
+      "images": ["merch/images/sticker.svg"],
+      "description": "Thick, glossy die-cut vinyl sticker with the Chel 27 crest. Waterproof and scratch resistant.",
+      "details": ["Glossy vinyl with UV laminate", "Dishwasher and weather safe", "Die-cut to shape"],
+      "options": { "Size": ["3 in", "4 in", "5 in"] },
+      "checkoutUrl": ""
+    },
+    {
+      "id": "print3d",
+      "name": "3D-Printed Crest Display",
+      "tagline": "Desk-sized crest printed layer by layer",
+      "price": 24.99,
+      "images": ["merch/images/print3d.svg"],
+      "description": "A raised Chel 27 crest on a stand, 3D printed in PLA and finished by hand.",
+      "details": ["PLA, about 12 cm tall", "Printed to order", "Stand included"],
+      "options": { "Colour": ["Ice Blue", "Black", "White"] },
+      "checkoutUrl": ""
+    },
+    {
+      "id": "coaster",
+      "name": "Laser-Engraved Wooden Coaster",
+      "tagline": "Solid wood with an engraved crest",
+      "price": 12.99,
+      "images": ["merch/images/coaster.svg"],
+      "description": "A round solid-wood coaster, laser engraved with the Chel 27 crest and sealed against rings.",
+      "details": ["Solid wood, about 10 cm across", "Sealed finish", "Cork backing"],
+      "options": { "Pack": ["Single", "Set of 4"] },
+      "optionPrices": { "Pack": { "Set of 4": 39.99 } },
+      "checkoutUrl": ""
+    }
+  ]
+}

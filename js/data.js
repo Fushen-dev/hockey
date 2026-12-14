@@ -1,32 +1,25 @@
-// BLUELINE 27 — original league data.
-// Every team, player, arena and equipment brand here is fictional and original to this project.
+// CHEL 27 — league data.
+// Real teams and players live in rosters.js (edit that file to update rosters).
+// Crests are original procedural designs in each team's colours — no official logos are used.
 // The exported names (TM, state, customPro, getLineup, BOOKS, STICK_MODELS) are the contract
 // the gameplay engine (gameplay.js / engine3d.js) depends on — keep their shapes stable.
+import { ROSTERS } from './rosters.js';
 
-export const GAME_TITLE = 'BLUELINE';
+export const GAME_TITLE = 'CHEL';
 export const GAME_YEAR = '27';
-export const LEAGUE = { abbr: 'CIL', name: 'Continental Ice League', season: '2027–28' };
+export const LEAGUE = { abbr: 'NHL', name: 'National Hockey League', season: '2026–27', cup: 'Chel Cup' };
 
+const avg = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+// Team rows in the legacy shape the rest of the app uses:
 // [abbr, city, nickname, primary, secondary, alt-primary, alt-secondary, OVR, OFF, DEF, GOL, logoShape, emblem, homeArena]
-export const LEAGUE_TEAMS = [
-  ['HFX', 'Halifax', 'Northwinds', '#0d2a4a', '#7fd3ff', '#7fd3ff', '#0d2a4a', 88, 87, 89, 88, 'shield', 'wave', 'harbor'],
-  ['QBS', 'Québec', 'Sentinels', '#1f4fb8', '#c9d3e0', '#c9d3e0', '#1f4fb8', 90, 89, 91, 90, 'shield', 'tower', 'citadel'],
-  ['HAM', 'Hamilton', 'Forge', '#ff6a1a', '#1b1f24', '#1b1f24', '#ff6a1a', 87, 90, 84, 86, 'hex', 'hammer', 'foundry'],
-  ['HFD', 'Hartford', 'Ironclads', '#0f6b4a', '#b8c2cc', '#b8c2cc', '#0f6b4a', 84, 82, 86, 85, 'roundel', 'anchor', 'garden'],
-  ['PDX', 'Portland', 'Timberjacks', '#1f5d2a', '#e0b64a', '#e0b64a', '#1f5d2a', 85, 86, 84, 84, 'shield', 'peak', 'garden'],
-  ['MKE', 'Milwaukee', 'Thunder', '#4b2a8a', '#f2c324', '#f2c324', '#4b2a8a', 86, 88, 84, 85, 'diamond', 'bolt', 'foundry'],
-  ['KCS', 'Kansas City', 'Stampede', '#c8202f', '#f1e6cf', '#f1e6cf', '#c8202f', 83, 85, 81, 82, 'banner', 'horns', 'garden'],
-  ['HOU', 'Houston', 'Orbit', '#101d3a', '#ff8a1f', '#ff8a1f', '#101d3a', 89, 92, 86, 87, 'roundel', 'orbit', 'dome'],
-  ['SAS', 'Saskatoon', 'Blizzard', '#e9f4ff', '#1c3f8c', '#1c3f8c', '#8fd0ff', 82, 80, 84, 83, 'hex', 'flake', 'harbor'],
-  ['ATL', 'Atlanta', 'Firebirds', '#b3122e', '#14161a', '#14161a', '#ff5a36', 88, 91, 85, 86, 'diamond', 'flame', 'dome'],
-  ['BAL', 'Baltimore', 'Mariners', '#0d7c86', '#0b2340', '#0b2340', '#0d7c86', 85, 84, 87, 86, 'roundel', 'anchor', 'harbor'],
-  ['ANC', 'Anchorage', 'Glaciers', '#66c7e8', '#0b2d4f', '#0b2d4f', '#66c7e8', 87, 85, 89, 91, 'shield', 'peak', 'citadel'],
-  ['AUS', 'Austin', 'Outlaws', '#17181c', '#cc5500', '#cc5500', '#17181c', 84, 87, 81, 83, 'banner', 'star', 'dome'],
-  ['CLE', 'Cleveland', 'Steel', '#3a4552', '#d6262f', '#d6262f', '#3a4552', 83, 81, 85, 84, 'hex', 'chevron', 'foundry'],
-  ['VIC', 'Victoria', 'Monarchs', '#6e1630', '#e3b448', '#e3b448', '#6e1630', 91, 92, 90, 89, 'shield', 'crown', 'citadel'],
-  ['SDR', 'San Diego', 'Riptide', '#00a3ad', '#0a1a2e', '#0a1a2e', '#00a3ad', 86, 89, 83, 85, 'diamond', 'wave', 'dome']
-];
-export const NHL_TEAMS = LEAGUE_TEAMS; // legacy alias (older modules imported this name)
+export const LEAGUE_TEAMS = ROSTERS.map(([[a, city, name, c, d, shape, emblem, arena], pl]) => {
+  const fw = pl.filter(p => ['C', 'LW', 'RW'].includes(p[2])).map(p => p[3]);
+  const dm = pl.filter(p => ['LD', 'RD'].includes(p[2])).map(p => p[3]);
+  const g = pl.filter(p => p[2] === 'G').map(p => p[3]);
+  const off = Math.round(avg(fw)), def = Math.round(avg(dm)), gol = g[0] || 80;
+  return [a, city, name, c, d, d, c, Math.round(off * 0.45 + def * 0.3 + gol * 0.25), off, def, gol, shape, emblem, arena];
+});
+export const NHL_TEAMS = LEAGUE_TEAMS;
 
 // Original arenas. In Phase 1 an arena sets board branding, trim and lighting tint in the 3D rink.
 export const ARENAS = {
@@ -36,6 +29,8 @@ export const ARENAS = {
   garden:  { id: 'garden',  name: 'Evergreen Garden',      city: 'Heartland',   cap: 17880, sky: '#08140e', kick: '#3fbf6f', light: 0xe8ffe9, tag: 'Timber roof · family-friendly lower bowl' },
   dome:    { id: 'dome',    name: 'Meridian Dome',         city: 'Sun Belt',    cap: 20500, sky: '#0a0a18', kick: '#9b6bff', light: 0xe9e4ff, tag: 'LED halo ring · 360° video board' }
 };
+
+export const ARENA_STYLES = ['harbor', 'citadel', 'foundry', 'garden', 'dome'];
 
 // Original equipment brands (fictional).
 export const STICK_MODELS = {
@@ -47,45 +42,28 @@ export const STICK_MODELS = {
   tundra_ice: { label: 'Tundra Glacier',       shaft: '#0284c7', blade: '#0f172a' }
 };
 
-// ---------- deterministic fictional rosters ----------
-const FIRST = ['Mason', 'Lukas', 'Elias', 'Noah', 'Viktor', 'Jonas', 'Cole', 'Henrik', 'Mateo', 'Owen', 'Kasper', 'Leo', 'Rasmus', 'Jace', 'Anton', 'Felix', 'Brody', 'Theo', 'Nils', 'Dmitri', 'Ryder', 'Emil', 'Callum', 'Oskar', 'Tyler', 'Aleksi', 'Samu', 'Jakub', 'Liam', 'Gavin', 'Marek', 'Tobias', 'Ethan', 'Nico', 'Cameron', 'Ilya', 'Hugo', 'Reid', 'Wes', 'Patrik', 'Declan', 'Arvid', 'Logan', 'Mikael', 'Beckett', 'Joel', 'Sami', 'Quinn'];
-const LAST = ['Ashby', 'Beaumont', 'Carver', 'Dahlgren', 'Ellery', 'Forsman', 'Garnier', 'Holmquist', 'Ivers', 'Jansky', 'Kettering', 'Lavoie', 'Mercer', 'Nordahl', 'Orlov', 'Pellerin', 'Quade', 'Rhodes', 'Sandvik', 'Thibault', 'Ulrich', 'Vasko', 'Whitcombe', 'Yerkes', 'Zeller', 'Brandt', 'Corrigan', 'Delacroix', 'Engstrom', 'Falk', 'Grady', 'Hollis', 'Kinnear', 'Lindell', 'Marchetti', 'Novak', 'Oberg', 'Prentice', 'Sorensen', 'Voss', 'Wexler', 'Aldane', 'Bishop', 'Crane', 'Dorsey', 'Halloran', 'Lusk', 'Maddox', 'Renner', 'Stavros'];
-
+// ---------- rosters: real names + derived detail ratings ----------
 function rng(seed) {
   let s = seed >>> 0;
   return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 const hashStr = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
-const usedNames = new Set();
-function buildTeamRoster(t) {
-  const [abbr, , , , , , , ovr, off, def, gol] = t;
-  const r = rng(hashStr(abbr));
-  const pick = arr => arr[Math.floor(r() * arr.length)];
-  const nums = new Set();
-  const num = pref => { let n = pref; while (nums.has(n) || n < 1 || n > 98) n = 2 + Math.floor(r() * 96); nums.add(n); return n; };
-  const name = () => { let n; do n = `${pick(FIRST)} ${pick(LAST)}`; while (usedNames.has(n)); usedNames.add(n); return n; };
-  // Slots: line 1 (C LW RW LD RD), line 2, depth, two goalies
-  const slots = [
-    ['C', off + 4], ['LW', off + 2], ['RW', off + 3], ['LD', def + 3], ['RD', def + 2],
-    ['C', off - 3], ['LW', off - 4], ['RW', off - 3], ['LD', def - 3], ['RD', def - 4],
-    ['C', off - 8], ['LW', off - 9], ['RW', off - 8], ['LD', def - 8],
-    ['G', gol + 2], ['G', gol - 6]
-  ];
-  return slots.map(([pos, base], i) => {
-    const o = Math.max(70, Math.min(98, Math.round(base + (r() * 4 - 2))));
-    const v = d => Math.max(60, Math.min(99, Math.round(o + d + (r() * 6 - 3))));
-    const isG = pos === 'G', isD = pos.includes('D'), isW = pos.includes('W');
-    const h = 70 + Math.floor(r() * 8); // inches
-    return {
-      name: name(), num: num(isG ? [1, 30, 31, 35, 40][Math.floor(r() * 5)] : 2 + Math.floor(r() * 96)), pos, ovr: o,
-      spd: v(isG ? -4 : isW ? 2 : 0), sht: v(isG ? -20 : isD ? -2 : 1), chk: v(isD ? 3 : -2), pas: v(pos === 'C' ? 2 : -1),
-      dek: v(isW ? 1 : -2), agi: v(1), aw: v(isG ? -2 : 0),
-      age: 20 + Math.floor(r() * 15), ht: `${Math.floor(h / 12)}'${h % 12}"`, wt: 175 + Math.floor(r() * 50), shoots: r() < 0.6 ? 'L' : 'R',
-      line: i < 5 ? 1 : i < 10 ? 2 : isG ? (i === 14 ? 1 : 2) : 3
-    };
-  });
+export function expandPlayer([name, num, pos, ovr, ageIn], i = 0) {
+  const r = rng(hashStr(name));
+  const v = d => Math.max(55, Math.min(99, Math.round(ovr + d + (r() * 6 - 3))));
+  const isG = pos === 'G', isD = pos.includes('D'), isW = pos.includes('W');
+  const h = 70 + Math.floor(r() * 7);
+  return {
+    name, num, pos, ovr,
+    spd: v(isG ? -4 : isW ? 2 : isD ? -2 : 0), sht: v(isG ? -20 : isD ? -3 : 1), chk: v(isD ? 3 : -2), pas: v(pos === 'C' ? 2 : -1),
+    dek: v(isW ? 1 : isD ? -4 : 0), agi: v(1), aw: v(isG ? -2 : 0),
+    age: ageIn || Math.round(22 + (r() + r() + r()) / 3 * 10 + (ovr > 92 ? 2 : 0)), // optional exact age = 5th roster field ht: `${Math.floor(h / 12)}'${h % 12}"`, wt: 180 + Math.floor(r() * 40), shoots: r() < 0.6 ? 'L' : 'R',
+    line: i < 5 ? 1 : 2
+  };
 }
+const RAW = Object.fromEntries(ROSTERS.map(([t, pl]) => [t[0], pl]));
+function buildTeamRoster(t) { return RAW[t[0]].map(expandPlayer); }
 
 export const BOOKS = {
   'Run & Gun': { shot: 1.3, press: 1.05 },
@@ -138,8 +116,8 @@ export const customPro = {
 };
 
 export const state = {
-  home: 'VIC', away: 'HAM', mode: '5v5', diff: 'pro', periodLen: 120, cam: 'broadcast', rules: 'sim',
-  penalties: true, icing: true, offside: true, fighting: true,
+  home: 'TOR', away: 'MTL', mode: '5v5', diff: 'pro', periodLen: 120, cam: 'broadcast', rules: 'sim',
+  penalties: true, icing: true, offside: true, fighting: true, injuries: false,
   homeUni: 'home', awayUni: 'away', arena: 'citadel', homeG: 0, awayG: 0,
   muted: false, commOn: true, touchForce: false, bracket: null, bracketActive: false,
   puck: 'normal', ind: 1, reduceFlash: false, gameSpeed: 1, uiScale: 1, camShake: true,

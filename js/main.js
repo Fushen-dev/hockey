@@ -1,4 +1,4 @@
-// BLUELINE 27 — entry point.
+import { loadSkater } from './skater.js';
 import { TM, state } from './data.js';
 import { load, save, level, persist } from './store.js';
 import { initStage, setStageQuality, setLineup, setShot, setMood } from './stage.js';
@@ -7,7 +7,7 @@ import { go, setFocus } from './ui.js';
 import { buildArt, crest, tickerLines, heroLineup } from './app.js';
 import { initInput, keyName } from './input.js';
 import { wireGameplay } from './flow.js';
-import { game, setJoyVec, togglePause, startFight, triggerShoot, triggerPassOrPoke, triggerDeke, switchSkater } from './gameplay.js';
+import { game, setJoyVec, togglePause, startFight, triggerShoot, triggerPassOrPoke, triggerDeke, switchSkater, faceoffPress } from './gameplay.js';
 import { advanceBracket } from './screens/tournament.js';
 import './screens/home.js';
 import './screens/modes.js';
@@ -18,10 +18,20 @@ import './screens/custom.js';
 import './screens/teamedit.js';
 import './screens/tournament.js';
 import './screens/extras.js';
+import './screens/shop.js';
+import './screens/highlights.js';
+import './screens/arenaedit.js';
+import './screens/franchise.js';
+import './screens/career.js';
+import './screens/online.js';
+import { loadCareer } from './career.js';
+import { loadFranchise } from './franchise.js';
 
 const $ = id => document.getElementById(id);
 
 load();
+loadCareer();
+loadFranchise();
 initInput();
 wireGameplay(advanceBracket);
 
@@ -36,7 +46,8 @@ export function refreshChrome() {
   const lines = tickerLines(s.log);
   $('tickerRun').innerHTML = lines.join('') + lines.join('');
 }
-window.addEventListener('blueline:refresh', refreshChrome);
+window.addEventListener('chel:refresh', refreshChrome);
+$('shopBtn').onclick = () => { if (document.body.classList.contains('in-game')) return; uiSound('select'); go('shop'); };
 $('profileChip').onclick = () => { uiSound('select'); go('settings', { cat: 5 }); };
 const clock = () => { $('clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
 clock(); setInterval(clock, 15000);
@@ -47,7 +58,7 @@ export function applySettings() {
   document.body.classList.toggle('reduce-motion', !!state.reduceFlash);
   document.documentElement.style.setProperty('--ui', state.uiScale);
 }
-window.addEventListener('blueline:settings', applySettings);
+window.addEventListener('chel:settings', applySettings);
 
 // film grain (cheap: a small noise tile redrawn a few times per second)
 (() => {
@@ -70,7 +81,7 @@ $('btnPause').onclick = () => togglePause();
 $('btnKeys').onclick = () => {
   const card = $('keysCard'), b = save.bindings;
   if (card.classList.toggle('hidden')) return;
-  const rows = [['Skate', `${keyName(b.up)} ${keyName(b.left)} ${keyName(b.down)} ${keyName(b.right)} / Arrows`], ['Aim', 'Mouse'], ['Shoot (hold = charge)', keyName(b.shoot)], ['Lift shot', keyName(b.lift)], ['Backhand (hold)', keyName(b.backhand)], ['Pass / poke', keyName(b.pass)], ['Saucer pass', keyName(b.saucer)], ['Deke', `${keyName(b.deke)} / ${keyName(b.deke2)}`], ['Hustle / block', keyName(b.hustle)], ['Drop gloves', keyName(b.fight)], ['Switch skater', keyName(b.switch)], ['Pause', `${keyName(b.pause)} / Esc`]];
+  const rows = [['Skate', `${keyName(b.up)} ${keyName(b.left)} ${keyName(b.down)} ${keyName(b.right)} / Arrows`], ['Aim', 'Mouse'], ['Shoot (hold = charge)', keyName(b.shoot)], ['Lift shot', keyName(b.lift)], ['Backhand (hold)', keyName(b.backhand)], ['Pass / poke', keyName(b.pass)], ['Saucer pass / stick lift / grab (fight)', keyName(b.saucer)], ['Deke', `${keyName(b.deke)} / ${keyName(b.deke2)}`], ['Hustle / block shots', keyName(b.hustle)], ['Skate backwards (hold)', keyName(b.back)], ['Drop gloves', keyName(b.fight)], ['Switch skater', keyName(b.switch)], ['Pause', `${keyName(b.pause)} / Esc`]];
   card.innerHTML = `<h4>Controls</h4><table>${rows.map(([a, k]) => `<tr><td>${a}</td><td><kbd>${k}</kbd></td></tr>`).join('')}</table><p style="margin:.6rem 0 0;color:#9cb0cc">Gamepad: left stick skate · A shoot · X pass · B saucer · Y fight · LB/RB deke · LT hustle · RT backhand</p>`;
 };
 (() => {
@@ -86,7 +97,7 @@ $('btnKeys').onclick = () => {
   zone.addEventListener('pointermove', e => { if (e.pointerId === id) upd(e.clientX, e.clientY); });
   const end = e => { if (e.pointerId === id) { id = null; setJoyVec(0, 0); knob.style.transform = ''; } };
   zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
-  $('btnShoot').addEventListener('pointerdown', () => { if (game && game.faceoff > 0) { game.faceoff = 0; game.carrier = game.human; } else triggerShoot(0.75); });
+  $('btnShoot').addEventListener('pointerdown', () => { if (game && game.faceoff > 0) faceoffPress(); else triggerShoot(0.75); });
   $('btnPass').addEventListener('pointerdown', () => triggerPassOrPoke());
   $('btnDeke').addEventListener('pointerdown', () => triggerDeke());
   $('btnFight').addEventListener('pointerdown', () => startFight());
@@ -102,6 +113,8 @@ async function boot() {
   applySettings();
   refreshChrome();
   if (S) {
+    status.textContent = 'Fitting player equipment…';
+    await loadSkater();
     setLineup(heroLineup()); setMood({ a: '#58c8ff', b: '#ff3a5c' }); setShot('boot', true);
     await new Promise(r => setTimeout(r, 120));
     status.textContent = 'Rendering artwork…';

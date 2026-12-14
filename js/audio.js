@@ -1,3 +1,4 @@
+import { playDJ, stopDJ } from './arena-dj.js';
 import { state } from './data.js';
 
 let actx = null;
@@ -136,7 +137,7 @@ export function startAmbience() {
   s.connect(f); f.connect(g); g.connect(crowdBus()); s.start();
   amb = { s, g };
 }
-export function stopAmbience() { if (amb) { try { amb.s.stop(); } catch (e) {} amb = null; } }
+export function stopAmbience() { stopArenaMusic(); if (amb) { try { amb.s.stop(); } catch (e) {} amb = null; } }
 export function setCrowdLevel(v) { if (amb && actx) amb.g.gain.setTargetAtTime(state.muted ? 0 : v, actx.currentTime, 0.2); }
 export function playRoar(sec = 2) {
   if (state.muted) return;
@@ -152,6 +153,7 @@ export function playGoalSong(abbr) { // each club gets its own short riff
   if (state.muted) return;
   ensureAudio();
   if (!actx) return;
+  if (playDJ("goal", 5, state.musicVol)) return;
   let h = 7; for (const ch of abbr) h = (h * 31 + ch.charCodeAt(0)) | 0;
   const sc = [0, 2, 4, 7, 9, 12], t0 = actx.currentTime + 0.5;
   for (let i = 0; i < 8; i++) {
@@ -160,4 +162,108 @@ export function playGoalSong(abbr) { // each club gets its own short riff
     g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
     o.connect(g); g.connect(bus()); o.start(t); o.stop(t + 0.21);
   }
+}
+
+// ---------- Phase 4: arena organ stingers + pregame entrance music (original, synthesised) ----------
+const ORGAN_RIFFS = [
+  [[0, 0.18], [4, 0.18], [7, 0.18], [12, 0.36], [7, 0.18], [12, 0.54]],
+  [[7, 0.15], [7, 0.15], [9, 0.15], [11, 0.15], [12, 0.3], [16, 0.45]],
+  [[0, 0.2], [3, 0.2], [5, 0.2], [7, 0.4], [5, 0.2], [7, 0.2], [10, 0.5]],
+  [[12, 0.16], [11, 0.16], [9, 0.16], [7, 0.16], [9, 0.32], [12, 0.5]]
+];
+export function playOrgan(i = Math.floor(Math.random() * ORGAN_RIFFS.length)) {
+  if (state.muted) return;
+  ensureAudio();
+  if (!actx) return;
+  if (playDJ("stoppage", 2, state.musicVol)) return;
+  let t = actx.currentTime + 0.05;
+  for (const [semi, len] of ORGAN_RIFFS[i % ORGAN_RIFFS.length]) {
+    const f = 293.66 * Math.pow(2, semi / 12);
+    const g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.02); g.gain.setValueAtTime(0.06, t + len * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    g.connect(bus());
+    for (const [mul, type, amp] of [[1, 'square', 1], [2, 'sine', 0.6], [0.5, 'sine', 0.5], [3, 'sine', 0.25]]) {
+      const o = actx.createOscillator(), og = actx.createGain();
+      o.type = type; o.frequency.value = f * mul; og.gain.value = amp * (type === 'square' ? 0.35 : 1);
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + len + 0.02);
+    }
+    t += len;
+  }
+}
+let entNoise = null;
+function noise() {
+  if (!entNoise) { entNoise = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate); const d = entNoise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const n = actx.createBufferSource(); n.buffer = entNoise; return n;
+}
+function noiseHit(t, dur, freq, type, amp, dest = bus()) {
+  const n = noise(), f = actx.createBiquadFilter(), g = actx.createGain();
+  f.type = type; f.frequency.value = freq;
+  g.gain.setValueAtTime(amp, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  n.connect(f); f.connect(g); g.connect(dest); n.start(t, Math.random()); n.stop(t + dur + 0.05);
+}
+// Big low boom + crash, used on each pregame cut.
+export function playHit() {
+  if (state.muted) return;
+  ensureAudio();
+  if (!actx) return;
+  const t = actx.currentTime + 0.02;
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(30, t + 0.6);
+  g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+  o.connect(g); g.connect(bus()); o.start(t); o.stop(t + 0.95);
+  noiseHit(t, 1.1, 5000, 'highpass', 0.35);
+}
+// 13-second arena-rock entrance: drums, driving bass, power-chord stabs, an arpeggio lead, a snare-roll riser and a final crash.
+let entranceBus = null;
+export function stopArenaMusic() { stopDJ(); if (entranceBus) { entranceBus.disconnect(); entranceBus = null; } }
+export function playEntrance(sec = 13) {
+  if (state.muted) return;
+  ensureAudio();
+  if (!actx) return;
+  stopArenaMusic();
+  if (playDJ("entrance", sec, state.musicVol)) return;
+  entranceBus = actx.createGain(); entranceBus.gain.value = state.musicVol ?? 0.6; entranceBus.connect(bus());
+  const bpm = 126, beat = 60 / bpm, t0 = actx.currentTime + 0.05;
+  const roots = [45, 41, 43, 40];                       // A  F  G  E  (MIDI) — one chord per bar
+  const midi = m => 440 * Math.pow(2, (m - 69) / 12);
+  const total = Math.floor(sec / beat);
+  const tone = (t, m, len, type, amp, cutoff) => {
+    const o = actx.createOscillator(), g = actx.createGain(), lp = actx.createBiquadFilter();
+    o.type = type; o.frequency.value = midi(m); lp.type = 'lowpass'; lp.frequency.value = cutoff;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(amp, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(lp); lp.connect(g); g.connect(entranceBus); o.start(t); o.stop(t + len + 0.03);
+  };
+  noiseHit(t0, 1.6, 4000, 'highpass', 0.5, entranceBus);               // opening crash
+  for (let b = 0; b < total; b++) {
+    const t = t0 + b * beat, bar = Math.floor(b / 4), root = roots[bar % 4], inBar = b % 4;
+    const drive = b >= 4;                                  // first bar: build-in, then full groove
+    // kick on every beat (four on the floor)
+    const k = actx.createOscillator(), kg = actx.createGain();
+    k.frequency.setValueAtTime(150, t); k.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+    kg.gain.setValueAtTime(0.85, t); kg.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+    k.connect(kg); kg.connect(entranceBus); k.start(t); k.stop(t + 0.3);
+    if (drive) {
+      if (inBar === 1 || inBar === 3) { noiseHit(t, 0.22, 1800, 'bandpass', 0.5, entranceBus); }        // snare / clap
+      noiseHit(t + beat / 2, 0.05, 8000, 'highpass', 0.18, entranceBus);                                  // off-beat hat
+      noiseHit(t, 0.03, 8000, 'highpass', 0.1, entranceBus);
+      for (let e = 0; e < 2; e++) tone(t + e * beat / 2, root - 12, beat / 2 * 0.9, 'sawtooth', 0.22, 500);   // driving 8th bass
+    }
+    if (inBar === 0) {                                      // power-chord stab + pad swell each bar
+      for (const iv of [0, 7, 12]) tone(t, root + 12 + iv, beat * 1.6, 'sawtooth', 0.07, 1800);
+      for (const iv of [0, 7, 12, 16]) tone(t, root + 24 + iv - 12, beat * 4, 'triangle', 0.05, 1200);
+    }
+    if (drive) {                                            // arpeggio lead, 16ths on the upbeat
+      const arp = [0, 7, 12, 16, 12, 7, 19, 16];
+      for (let e = 0; e < 2; e++) tone(t + e * beat / 2, root + 36 + arp[(b * 2 + e) % arp.length] - 12, beat * 0.45, 'square', 0.05, 3200);
+    }
+  }
+  // final bar: snare-roll riser into a hit right as the lights come up for puck drop
+  const rise = t0 + Math.max(0, sec - beat * 4);
+  for (let i = 0; i < 16; i++) { const t = rise + i * beat / 4; noiseHit(t, 0.12, 2200, 'bandpass', 0.12 + i * 0.03, entranceBus); }
+  const sw = noise(), sf = actx.createBiquadFilter(), sg = actx.createGain();
+  sf.type = 'bandpass'; sf.frequency.setValueAtTime(400, rise); sf.frequency.exponentialRampToValueAtTime(7000, t0 + sec);
+  sg.gain.setValueAtTime(0.02, rise); sg.gain.linearRampToValueAtTime(0.4, t0 + sec);
+  sw.connect(sf); sf.connect(sg); sg.connect(entranceBus); sw.start(rise); sw.stop(t0 + sec + 0.1);
+  noiseHit(t0 + sec, 1.4, 3500, 'highpass', 0.55, entranceBus);
+  tone(t0 + sec, 33, 1.2, 'sine', 0.8, 400);
 }

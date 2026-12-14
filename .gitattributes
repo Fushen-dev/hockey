@@ -1,0 +1,7 @@
+# Keep game and authoring assets byte-for-byte intact across Windows and POSIX.
+*.ai binary
+*.blend binary
+*.glb binary
+*.mp4 binary
+*.png binary
+*.woff2 binary

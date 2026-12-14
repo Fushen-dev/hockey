@@ -71,9 +71,9 @@ const INFO = {
   },
   franchise: {
     title: 'Franchise', phase: 5,
-    lede: 'Run one of the sixteen Continental Ice League clubs season after season. The league, teams, ratings and rosters it will use already exist — this is the live preseason table from that data.',
+    lede: 'Run one of the 32 NHL clubs season after season. The league, teams, ratings and rosters it will use already exist — this is the live preseason table from that data.',
     today: [['16-club league with ratings and generated rosters', 'done'], ['Exhibition games with any club', 'done'], ['Team identity editing', 'done']],
-    plan: ['Season schedule and simulated league days', 'Standings, playoffs and the Continental Cup', 'Trades with AI valuation', 'Contracts, salary cap and finances', 'Draft and prospect scouting', 'Free agency', 'Injuries and player development over time'],
+    plan: ['Season schedule and simulated league days', 'Standings, playoffs and the Chel Cup', 'Trades with AI valuation', 'Contracts, salary cap and finances', 'Draft and prospect scouting', 'Free agency', 'Injuries and player development over time'],
     actions: [['Play an exhibition', () => { wipe(); go('teams', { mode: 'quick' }); }], ['Edit a club', () => go('teamedit', { tab: 0 })]],
     panel: () => {
       const ids = [...TEAM_IDS].sort((a, b) => TM[b].ovr - TM[a].ovr);
@@ -139,12 +139,12 @@ register('modeinfo', {
 
 // ---------------- CREDITS + ROADMAP ----------------
 const PHASES = [
-  ['Phase 1 · Presentation', 'done', ['Cinematic 3D menu stage', 'Main menu, tabs and navigation', 'Game mode selection', 'Team select with 3D matchup', 'Match setup and settings', 'Original league, crests and soundtrack']],
-  ['Phase 2 · Core hockey', 'part', ['3D rink, skating, puck physics (from the original build)', 'Shooting, passing, goalies, scoring, clock (original build)', 'Next: momentum/edge-work skating model, one-timer and deflection tuning']],
-  ['Phase 3 · Physical game', 'part', ['Checking, fighting, faceoffs, penalties (original build)', 'Next: skeletal animation blending, smarter AI systems, injuries']],
-  ['Phase 4 · Broadcast', 'todo', ['Pregame show with intros and flyovers', 'Arena architecture, crowd and lighting per arena', 'Goal songs, horns, jumbotron, replay library']],
-  ['Phase 5 · Depth', 'todo', ['Franchise, Player Career, Player Development', 'Roster editing, contracts, draft']],
-  ['Phase 6 · Online', 'todo', ['Hosted relay server, matchmaking, leaderboards']]
+  ['Phase 1 · Presentation', 'done', ['Cinematic 3D menu stage', 'Main menu, tabs and navigation', 'Mode select, team select, match setup, settings', 'Real NHL teams and rosters with original crests', 'Merch store with real payment-link checkout']],
+  ['Phase 2 · Core hockey', 'done', ['Fixed 60 Hz simulation', 'Momentum skating: edges, tight turns, hockey stops, backwards skating', 'Rounded boards, puck dribble, tips, screens and blocked shots', 'Goalie AI: angles, butterfly, post-to-post, rated saves and rebounds']],
+  ['Phase 3 · Physical game', 'done', ['Speed-based body checks, rub-outs, boarding calls', 'Angle-based poke checks, stick lifts, tripping', 'Timed faceoffs', 'Fights with grabs and balance; injuries', 'Smarter AI passing lanes and shot selection']],
+  ['Phase 4 · Broadcast', 'done', ['Televised pregame show with lineups and goalie intros', 'Multi-angle slow-motion replays and a saved highlight library', 'Five arena architectures and an Arena Creator', 'Jumbotron graphics, organ stingers, three stars']],
+  ['Phase 5 · Depth', 'done', ['Franchise: schedule, standings, playoffs, trades, cap, finances, draft, free agency', 'Player Career with objectives, XP, milestones, awards', 'Player Development skill points']],
+  ['Phase 6 · Online', 'done', ['Node WebSocket server: rooms, matchmaking, relay, leaderboard', 'Host-authoritative online matches', 'Deploy guide in server/README.md']]
 ];
 register('credits', {
   title: 'Credits', kicker: 'Extras',
@@ -155,15 +155,15 @@ register('credits', {
       h('ul', {}, items.map((x, j) => h('li', { class: s === 'done' ? 'done' : s === 'part' && j < items.length - 1 ? 'done' : '' }, x))))));
     el.append(h('div', { class: 'info' },
       h('div', { class: 'info-l', style: { justifyContent: 'flex-start', paddingTop: '1rem' } },
-        h('h1', { class: 'h-xl', 'data-a': '' }, 'BLUELINE 27'),
-        h('p', { class: 'lede', 'data-a': '' }, 'An original browser hockey game. Every team, player, crest, arena, song and sound in it is fictional and made for this project.'),
+        h('h1', { class: 'h-xl', 'data-a': '' }, 'CHEL 27'),
+        h('p', { class: 'lede', 'data-a': '' }, 'A fan-made browser hockey game with real NHL teams and players. Crests, arenas, music and sound are original. Not affiliated with or endorsed by the NHL, NHLPA or EA Sports.'),
         h('div', { class: 'credits-roll', 'data-a': '' },
           h('section', {}, h('h5', {}, 'Game & engine'), h('p', {}, 'Fushen-dev')),
           h('section', {}, h('h5', {}, 'Phase 1 presentation'), h('p', {}, 'Menus, 3D stage, league & soundtrack built with Claude')),
           h('section', {}, h('h5', {}, '3D'), h('p', {}, 'Three.js r128 (MIT)')),
           h('section', {}, h('h5', {}, 'Type'), h('p', {}, 'Saira & Saira Condensed (SIL Open Font License)')),
           h('section', {}, h('h5', {}, 'Music & sound'), h('p', {}, 'Synthesised live with the Web Audio API')),
-          h('section', {}, h('h5', {}, 'League'), h('p', {}, `${LEAGUE.name} — 16 fictional clubs`))),
+          h('section', {}, h('h5', {}, 'League'), h('p', {}, `${LEAGUE.name} — 32 clubs, rosters in js/rosters.js`))),
         h('div', { 'data-a': '' }, btn('Back to menu', () => go('home', {}, { root: true }), '', { key: 'home', ...(p.roadmap ? {} : { 'data-autofocus': '' }) }))),
       h('div', { style: { display: 'flex', flexDirection: 'column', minHeight: 0 } }, h('div', { class: 'kicker', style: { marginBottom: '.7rem' }, 'data-a': '' }, 'Development roadmap'), road)));
   }

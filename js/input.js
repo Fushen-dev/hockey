@@ -1,12 +1,13 @@
 // Input: menus (keyboard/gamepad → focus navigation) and gameplay (rebindable keys → engine key map).
 import { save } from './store.js';
-import { game, keys, setJoyVec, togglePause, startFight, triggerShoot, triggerPassOrPoke, triggerDeke, switchSkater } from './gameplay.js';
+import { game, keys, setJoyVec, togglePause, startFight, triggerShoot, triggerPassOrPoke, triggerDeke, switchSkater, faceoffPress, skipPregame } from './gameplay.js';
 import { playSfx } from './audio.js';
 import { move, activate, back, handleAction, stepFocused, setDevice, dialogOpen, closeDialog, focused } from './ui.js';
 import { isInGame } from './flow.js';
+import { isGuest, guestAction, setGuestStick } from './online.js';
 
 // Gameplay reads these engine key names directly (keys.w, keys.shift …).
-const HELD = { up: 'w', down: 's', left: 'a', right: 'd', hustle: 'shift', backhand: 'b', lift: 'alt' };
+const HELD = { up: 'w', down: 's', left: 'a', right: 'd', hustle: 'shift', backhand: 'b', lift: 'alt', back: 'c' };
 
 const NAMES = { Space: 'Space', ShiftLeft: 'L-Shift', ShiftRight: 'R-Shift', AltLeft: 'L-Alt', AltRight: 'R-Alt', ControlLeft: 'L-Ctrl', ControlRight: 'R-Ctrl', Tab: 'Tab', Enter: 'Enter', Backspace: 'Bksp', CapsLock: 'Caps', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' };
 export function keyName(code) {
@@ -30,6 +31,7 @@ function gameDown(e) {
   const code = e.code, k = e.key.toLowerCase();
   const modal = document.getElementById('modal').classList.contains('on');
   if (modal) { modalNav(e); return; }
+  if (game && game.pregame && !e.repeat) { if (e.preventDefault) e.preventDefault(); skipPregame(); return; }
   if (e.key === 'Escape') { e.preventDefault(); togglePause(); return; }
   if (k.startsWith('arrow')) { keys[k] = true; e.preventDefault(); }
   const act = actionOf(code);
@@ -37,15 +39,16 @@ function gameDown(e) {
   e.preventDefault();
   if (HELD[act]) { keys[HELD[act]] = true; return; }
   if (!game) return;
+  if (isGuest()) { if (!e.repeat) guestAction(act, true); return; }
   if (act === 'shoot') {
-    if (game.faceoff > 0) { game.faceoff = 0; game.carrier = game.human; playSfx('shot'); return; }
+    if (game.faceoff > 0) { faceoffPress(); return; }
     if (game.carrier === game.human) game.charging = true;
     else if (!e.repeat) triggerShoot(0);
     return;
   }
   if (e.repeat) return;
   if (act === 'pass') triggerPassOrPoke();
-  if (act === 'saucer') triggerPassOrPoke(true);
+  if (act === 'saucer') { keys.r = true; triggerPassOrPoke(true); }
   if (act === 'fight') startFight();
   if (act === 'deke' || act === 'deke2') triggerDeke();
   if (act === 'switch') switchSkater();
@@ -57,6 +60,8 @@ function gameUp(e) {
   const act = actionOf(e.code);
   if (!act) return;
   if (HELD[act]) keys[HELD[act]] = false;
+  if (isGuest()) { guestAction(act, false); return; }
+  if (act === 'saucer') keys.r = false;
   if (act === 'shoot' && game && game.charging) triggerShoot(game.shotCharge);
 }
 // Keyboard control of the in-game pause / intermission / final modals.
@@ -125,7 +130,7 @@ function pollPad() {
   if (isInGame()) {
     const dz = v => (Math.abs(v) > 0.2 ? v : 0);
     const x = dz(gp.axes[0]), z = dz(gp.axes[1]);
-    if (x || z) { setJoyVec(x, z); padStick = true; } else if (padStick) { setJoyVec(0, 0); padStick = false; }
+    if (x || z) { setJoyVec(x, z); setGuestStick(x, z); padStick = true; } else if (padStick) { setJoyVec(0, 0); setGuestStick(0, 0); padStick = false; }
     const modal = document.getElementById('modal').classList.contains('on');
     PAD_GAME.forEach(([i, act]) => {
       const code = save.bindings[act];

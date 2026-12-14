@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2433"/><stop offset="1" stop-color="#05080f"/></linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fe0ff"/><stop offset="1" stop-color="#3a9fd6"/></linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d6f9c"/><stop offset="1" stop-color="#0e3f5c"/></linearGradient>
+    <pattern id="layers" width="8" height="6" patternUnits="userSpaceOnUse"><rect width="8" height="3" fill="#fff" opacity=".07"/></pattern>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="400" cy="640" rx="250" ry="46" fill="#000" opacity=".5"/>
+  <!-- base -->
+  <path d="M200 560 L400 640 L600 560 L600 590 L400 670 L200 590 Z" fill="#0e3f5c"/>
+  <path d="M200 560 L400 480 L600 560 L400 640 Z" fill="#2b86b8"/>
+  <!-- extruded shield -->
+  <g transform="translate(0 -20)">
+    <path d="M400 150 L560 205 C560 380 500 470 400 540 L400 580 C510 505 575 410 575 220 L560 205 Z" fill="url(#side)"/>
+    <path d="M400 150 L560 205 C560 380 500 470 400 540 C300 470 240 380 240 205 Z" fill="url(#top)"/>
+    <path d="M400 150 L560 205 C560 380 500 470 400 540 C300 470 240 380 240 205 Z" fill="url(#layers)"/>
+    <text x="400" y="345" text-anchor="middle" font-family="Saira Condensed, Arial Narrow, Arial, sans-serif" font-style="italic" font-weight="900" font-size="104" fill="#0b2a40">CHEL</text>
+    <text x="400" y="440" text-anchor="middle" font-family="Saira Condensed, Arial Narrow, Arial, sans-serif" font-style="italic" font-weight="900" font-size="90" fill="#0b2a40">27</text>
+  </g>
+  <text x="400" y="760" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" fill="#8ea3c0">Placeholder image — replace with your product photo</text>
+</svg>
