@@ -1,4 +1,4 @@
-import { playDJ, stopDJ } from './arena-dj.js';
+import { playDJ, stopDJ, duckDJ } from './arena-dj.js';
 import { state } from './data.js';
 
 let actx = null;
@@ -20,7 +20,7 @@ export function setGameVolumes() {
 let speaking = false;
 export function voiceContext() { ensureAudio(); return actx; }
 export function duckArena(on) {
-  speaking = on;
+  speaking = on; duckDJ(on);
   if (!actx) return;
   const t = actx.currentTime;
   if (masterGain) masterGain.gain.setTargetAtTime(state.sfxVol * (on ? .53 : 1), t, on ? .028 : .17);
@@ -79,17 +79,19 @@ export function playSfx(type) {
     o.start(now);
     o.stop(now + 0.21);
   } else if (type === 'whistle') {
-    const o = actx.createOscillator();
-    const g = actx.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(2850, now);
-    o.frequency.setValueAtTime(2980, now + 0.08);
-    g.gain.setValueAtTime(0.14, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-    o.connect(g);
-    g.connect(bus());
-    o.start(now);
-    o.stop(now + 0.34);
+    // Three air chambers with staggered onset and a wavering pressure envelope.
+    const length=.48, rate=actx.sampleRate;
+    const b=actx.createBuffer(1,Math.floor(rate*length),rate), data=b.getChannelData(0);
+    let phase=0;
+    for(let i=0;i<data.length;i++){
+      const t=i/rate;
+      const pressure=Math.min(1,t/.026)*Math.min(1,(length-t)/.095);
+      phase+=2*Math.PI*(.92+.08*pressure+.004*Math.sin(195*t))/rate;
+      data[i]=pressure*(.78+.22*Math.sin(298*t))*(.088*Math.sin(3140*phase)+
+        .069*Math.sin(3274*phase)+.048*Math.sin(3632*phase)+.034*(Math.random()-.5));
+    }
+    const whistle=actx.createBufferSource();
+    whistle.buffer=b; whistle.connect(bus()); whistle.start(now);
   } else if (type === 'horn') {
     // Original arena-style multi-tone goal horn (not a sampled NHL team recording).
     const chord = [110, 138.59, 164.81, 220];
@@ -176,6 +178,7 @@ function beginCue(cue,seconds) {
   entranceBus.connect(actx.destination);
   return true;
 }
+export function intermissionMusic(){beginCue('break',Infinity);}
 export function playGoalSong(abbr) {
   if(!beginCue('goal',5.25)) return;
   const key=abbr==='STL'?3:(abbr.charCodeAt(0)%5);
@@ -191,7 +194,7 @@ const ORGAN_RIFFS = [
   [[12, 0.16], [11, 0.16], [9, 0.16], [7, 0.16], [9, 0.32], [12, 0.5]]
 ];
 export function playOrgan(i = Math.floor(Math.random() * ORGAN_RIFFS.length)) {
-  if (!beginCue('stoppage', 2)) return;
+  if (!beginCue('stoppage', 3.1)) return;
   let t = actx.currentTime + 0.05;
   for (const [semi, len] of ORGAN_RIFFS[i % ORGAN_RIFFS.length]) {
     const f = 293.66 * Math.pow(2, semi / 12);

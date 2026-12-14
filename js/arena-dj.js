@@ -24,32 +24,40 @@ function assign(cue,file){
   if(prior) URL.revokeObjectURL(prior.url);
   tracks.set(cue,file?{name:file.name,url:URL.createObjectURL(file)}:null);
 }
-const restored=Promise.all(['entrance','goal','stoppage'].map(async cue=>{
+const restored=Promise.all(['entrance','goal','stoppage','menu','break'].map(async cue=>{
   const file=await storage(cue).catch(()=>null);
   if(file && !tracks.has(cue)) assign(cue,file);
 }));
 export async function chooseTrack(cue,file) {
-  stopDJ();
+  if(cue!=='menu') stopDJ();
   assign(cue,file);
+  if(cue==='menu') window.dispatchEvent(new Event('menu-track'));
   return storage(cue,file).then(()=>true,()=>false);
 }
+export async function menuTrack(){
+  await restored;
+  return tracks.get('menu')?.url || 'assets/overtime.mp3';
+}
+let duck=1;
+export function duckDJ(on){duck=on ? .32 : 1;}
 export function stopDJ(){
   clearInterval(timer); timer=null;
   if(active){active.pause(); active.removeAttribute('src'); active.load(); active=null;}
 }
 export function playDJ(cue,seconds,volume) {
-  const track=tracks.get(cue);
+  const track=tracks.get(cue) || (cue==='break'||cue==='stoppage'?{url:'assets/break.mp3'}:null);
   if(!track || volume<=0) return false;
   stopDJ();
   const a=active=new Audio(track.url);
-  a.volume=Math.min(1,volume);
+  a.loop=cue==='break';
+  a.volume=Math.min(1,volume)*duck;
   a.onended=()=>{if(active===a) stopDJ();};
   a.play().catch(()=>{if(active===a) stopDJ();});
   const end=performance.now()+seconds*1000;
   timer=setInterval(()=>{
     const remaining=end-performance.now();
     if(remaining<=0 || a!==active) {if(a===active) stopDJ();return;}
-    a.volume=Math.min(1,volume)*Math.min(1,remaining/400);
+    a.volume=Math.min(1,volume)*duck*Math.min(1,remaining/400);
   },40);
   return true;
 }
@@ -60,7 +68,7 @@ export function trackPicker(cue,label){
   clear.textContent='Reset'; clear.className='f dj-reset'; clear.dataset.key='clear-'+cue;
   clear.setAttribute('aria-label','Reset '+label);
   function paint(note=''){
-    title.textContent=label+' · '+(tracks.get(cue)?.name || 'House mix')+note;
+    title.textContent=label+' · '+(tracks.get(cue)?.name || (cue==='menu'?'Overtime':cue==='break'||cue==='stoppage'?'Overtime · Arena edit':'House mix'))+note;
     clear.hidden=!tracks.get(cue);
   }
   async function select(file){

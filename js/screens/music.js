@@ -1,7 +1,7 @@
 import { register, h, btn, go, setFocus, toast } from '../ui.js';
 import { state } from '../data.js';
 import { startMusic, stopMusic, musicPlaying } from '../menuaudio.js';
-import { playGoalSong, playEntrance, playOrgan, stopArenaMusic } from '../audio.js';
+import { playSfx, playGoalSong, playEntrance, playOrgan, stopArenaMusic } from '../audio.js';
 import { stageFor } from '../app.js';
 
 // The player is only created on selection. Provider audio uses Spotify's
@@ -29,7 +29,7 @@ register('music',{
       deck.replaceChildren(now,h('h2',{},'House mix'),
         h('p',{},'Canadian home games open with O Canada. A rink organ plays When the Saints Go Marching In after goals.'),
         h('div',{class:'cue-buttons'},...[
-          ['Entrance',()=>playEntrance(13)],['Goal',()=>playGoalSong(state.home)],['Whistle',()=>playOrgan(0)]
+          ['Entrance',()=>playEntrance(13)],['Goal',()=>playGoalSong(state.home)],['Whistle',()=>{playSfx('whistle');playOrgan(0)}]
         ].map(([name,play])=>btn(name,()=>{
           if(state.muted || !state.musicVol) return toast('Turn up music and enable game audio in Settings','warn');
           play(); now.textContent='Preview  /  '+name;

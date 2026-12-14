@@ -1,6 +1,22 @@
-// Menu audio: an original, generative arena-rock / synth track, crowd ambience and UI sounds.
-// Everything is synthesised live with the Web Audio API — no recordings, no third-party music.
-
+import {menuTrack} from './arena-dj.js';
+let theme, generation=0;
+async function playTheme(){
+  const id=++generation;
+  const url=await menuTrack();
+  if(!playing || id!==generation) return;
+  if(theme) theme.pause();
+  clearInterval(timer);
+  theme=new Audio(url);
+  theme.loop=true;
+  theme.volume=vol.music*.58;
+  try{await theme.play();}catch{
+    if(playing && id===generation){
+      nextTime=ctx.currentTime+.1;
+      timer=setInterval(schedule,30);
+    }
+  }
+}
+window.addEventListener('menu-track',()=>{if(playing) playTheme();});
 let ctx = null, master = null, musicBus = null, uiBus = null, crowdBus = null, comp = null;
 let playing = false, timer = 0, step = 0, nextTime = 0, crowdSrc = null;
 const vol = { music: 0.6, ui: 0.7, crowd: 0.7 };
@@ -23,6 +39,7 @@ export function initMenuAudio() {
 
 export function setMenuVolumes({ music, ui, crowd }) {
   if (music !== undefined) vol.music = music;
+  if(theme) theme.volume=vol.music*.58;
   if (ui !== undefined) vol.ui = ui;
   if (crowd !== undefined) vol.crowd = crowd;
   if (!ctx) return;
@@ -130,12 +147,12 @@ export function startMusic() {
   musicBus.gain.cancelScheduledValues(ctx.currentTime);
   musicBus.gain.setValueAtTime(0.0001, ctx.currentTime);
   musicBus.gain.linearRampToValueAtTime(vol.music * 0.55, ctx.currentTime + 2.5);
-  timer = setInterval(schedule, 30);
+  playTheme();
   startCrowd();
 }
 export function stopMusic(fade = 0.6) {
   if (!ctx || !playing) return;
-  playing = false;
+  playing = false; generation++; theme?.pause(); theme=null;
   const t = ctx.currentTime;
   musicBus.gain.cancelScheduledValues(t); musicBus.gain.setValueAtTime(musicBus.gain.value, t); musicBus.gain.linearRampToValueAtTime(0.0001, t + fade);
   clearInterval(timer); timer = null;

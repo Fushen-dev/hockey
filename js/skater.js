@@ -154,6 +154,10 @@ export function fitSkater(player,team,info,custom,away) {
       spec.roughness=name==='helmet' ? .23 : .36;
       spec.metalness=name==='steel' ? .48 : .13;
     }
+    if(team.a==='DAL' && shirt==='#080d10' && trim==='#71ff28'){
+      if(name==='trim'||name==='accent') Object.assign(spec,{color:trim,emissive:trim,emissiveIntensity:.74});
+      if(name==='digits'||name==='number') Object.assign(spec,{emissive:'#49ff12',emissiveIntensity:.48});
+    }
     if(name==='jersey'){spec.bumpMap=knit();spec.bumpScale=.0035;}
     if(name==='visor')Object.assign(spec,{roughness:.14,transparent:true,opacity:.125,depthWrite:false,side:THREE.DoubleSide});
     if(name==='beard' && opt.beard==='stubble')Object.assign(spec,{transparent:true,opacity:.38});

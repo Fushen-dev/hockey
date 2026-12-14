@@ -79,3 +79,16 @@
 #commBox[hidden] { display:none; }
 .booth-preview { display:flex; flex-wrap:wrap; gap:.5rem; padding:.75rem 1rem; }
 .booth-preview .btn { font-size:1rem; padding:.6rem .9rem; }
+#modal.ice-break {
+  backdrop-filter:none;
+  background:linear-gradient(90deg,transparent 42%,rgba(1,7,18,.68)) !important;
+  justify-content:flex-end;
+  padding:4vw;
+}
+#modal.ice-break .modal-box {width:min(37vw,425px); max-height:90vh; overflow:auto}
+#modal.ice-break #modSub::before {content:'ICE CREW   /   ';color:#74efff}
+@media(max-aspect-ratio:5/4){
+  #modal.ice-break{align-items:flex-end;justify-content:center}
+  #modal.ice-break .modal-box{width:95%;max-height:36vh;padding:12px}
+}
+#gameWrap:has(.ice-break) :is(#lower,#playerHud,#gameBar,#touchUI,#banner){visibility:hidden}

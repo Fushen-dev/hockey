@@ -1,3 +1,11 @@
+import { iceCrew } from './resurface.js';
+import { intermissionMusic } from './audio.js';
+function endBreak(){
+  if(!game?.crew) return;
+  game.crew.end();game.crew=null;
+  stopArenaMusic();
+  document.getElementById('modal').classList.remove('ice-break');
+}
 import { call, stopBooth, describeGoal, describeFinal, trackPlay } from './commentary.js';
 import { houseLights, updateBowl } from './arena-show.js';
 import { TM, customPro, state, getLineup, BOOKS, ARENAS } from './data.js';
@@ -104,6 +112,7 @@ export function togglePause() {
 }
 
 export function stopGame() {
+  endBreak();
   stopBooth();
   if (game && game.removeAimPointer) game.removeAimPointer();
   cancelAnimationFrame(raf);
@@ -344,7 +353,7 @@ export function startGame() {
   raf = requestAnimationFrame(loop);
 }
 
-function resetFaceoff(fx = 0, fz = 0, label = 'CENTER ICE') {
+function resetFaceoff(fx = 0, fz = 0, label = 'CENTER ICE', afterWhistle = false) {
   const form = [
     [-1.1, 0],
     [-2.8, -3.0],
@@ -388,6 +397,7 @@ function resetFaceoff(fx = 0, fz = 0, label = 'CENTER ICE') {
     game.players.find(p => p.userData.side === 0 && !p.userData.goalie && p.userData.penTimer <= 0) || game.players[0];
   showBanner('FACEOFF', label, 0.9);
   showLower();
+  if(afterWhistle) return;
   playSfx('whistle');
   const draw = game.fo;
   setTimeout(() => {
@@ -855,7 +865,7 @@ function freezePuck(g, label) {
   }
   playSfx('whistle');
   game.refs.forEach(r => (r.userData.callTimer = 1.0));
-  game.stoppageTimer = 1.3;
+  game.stoppageTimer = 1.3; playOrgan();
   game.pendingStoppage = { x: s === 0 ? -13.5 : 13.5, z: P.z > 0 ? 5.2 : -5.2, lbl: label + ' · ZONE DRAW' };
   $('gameStatus').textContent = label;
 }
@@ -1128,7 +1138,7 @@ export function netSnapshot() {
   return {
     p: [r2(P.x), r2(P.y), r2(P.z)], pl: g.players.map(p => [r2(p.position.x), r2(p.position.z), r2(p.rotation.y), fl(p)]),
     sc: g.score, sog: g.sog, t: r2(g.time), per: g.period, ov: g.over, fo: g.faceoff > 0, h2: g.players.indexOf(g.human2), car: g.players.indexOf(g.carrier),
-    gt: g.goalTimer > 0, rp: g.replayMode, pp: [Math.ceil(g.pp[0]), Math.ceil(g.pp[1])], st: $('gameStatus').textContent
+    scorer:g.goalEvents.at(-1)?.scorer, gt: g.goalTimer > 0, rp: g.replayMode, pp: [Math.ceil(g.pp[0]), Math.ceil(g.pp[1])], st: $('gameStatus').textContent
   };
 }
 export function applySnapshot(s) {
@@ -1137,10 +1147,10 @@ export function applySnapshot(s) {
   if (s.sc[0] + s.sc[1] > g.score[0] + g.score[1]) {
     const side = s.sc[0] > g.score[0] ? 0 : 1;
     playSfx('horn'); playRoar(3); playGoalSong(TM[side === 0 ? state.home : state.away].a);
+    describeGoal({...g,score:s.sc,period:s.per,time:s.t,goalEvents:[{scorer:s.scorer}]},side,'Goal! '+(s.scorer||''));
     showBanner('GOAL!', TM[side === 0 ? state.home : state.away].full, 1.8);
   }
   g.score = [...s.sc];
-  if (s.gt && !g.goalTimer) call('goal', 'Goal!');
   g.sog = [...s.sog]; g.time = s.t; g.period = s.per; g.pp = s.pp; g.faceoff = s.fo ? 1 : 0; g.goalTimer = s.gt ? 1 : 0;
   g.puck.position.set(s.p[0], s.p[1], s.p[2]);
   s.pl.forEach((d, i) => { const p = g.players[i]; if (!p) return; p.userData.net = d; });
@@ -1411,7 +1421,7 @@ function updateGame(dt) {
     if (game.stoppageTimer <= 0) {
       const st = game.pendingStoppage || { x: 0, z: 0, lbl: 'NEUTRAL ZONE' };
       game.pendingStoppage = null;
-      resetFaceoff(st.x, st.z, st.lbl);
+      resetFaceoff(st.x, st.z, st.lbl, true);
     }
     return;
   }
@@ -1540,12 +1550,17 @@ function updateGame(dt) {
         game.paused = true;
         game.lock = true;
         playSfx('whistle');
+        updateBug();
+        game.crew=iceCrew(engine,game,state.reduceFlash);
+        $('modal').classList.add('ice-break');
+        intermissionMusic();
         call('period', '', 'period');
         showModal(`END OF PERIOD ${game.period}`, 'Intermission Stats', [
           [
             'Start Next Period',
             () => {
               stopBooth();
+              endBreak();
               game.period++;
               game.time = state.periodLen;
               game.paused = false;
@@ -1817,7 +1832,7 @@ function updateGame(dt) {
         Math.sign(game.puck.position.x) !== Math.sign(game.shotOriginX)
       ) {
         const side = game.shotOriginX < 0 ? 0 : 1;
-        game.stoppageTimer = 1.2;
+        game.stoppageTimer = 1.2; playOrgan();
         game.pendingStoppage = {
           x: side === 0 ? -13.5 : 13.5,
           z: game.puck.position.z > 0 ? 5.2 : -5.2,
@@ -1884,7 +1899,7 @@ function updateGame(dt) {
         dir * game.lastTouch.position.x < 6.8
     );
     if (offsideSkater) {
-      game.stoppageTimer = 1.1;
+      game.stoppageTimer = 1.1; playOrgan();
       game.pendingStoppage = { x: dir * 5.5, z: game.puck.position.z > 0 ? 4.5 : -4.5, lbl: 'OFFSIDE · NEUTRAL ZONE' };
       game.refs.forEach(r => (r.userData.callTimer = 1.1));
       playSfx('whistle');
@@ -2080,6 +2095,10 @@ function loop(now) {
   last = now;
 
   if (game) {
+    if(game.crew){
+      engine.renderer.render(engine.scene,game.crew.camera(dt));
+      return;
+    }
     // Fixed 60 Hz simulation, decoupled from render rate.
     acc += dt;
     let n = 0;

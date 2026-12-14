@@ -4,10 +4,17 @@ A fan-made, console-style browser hockey game for GitHub Pages. It has a real-ti
 
 > **Fan project.** Not affiliated with or endorsed by the NHL, the NHLPA or EA. Team names, player names and colours are used for identification only. In-game team crests use original artwork. The store shows the supplied product photographs.
 
+## Ice crew update
+
+- Choose Dallas and set **Uniform → Neon Black** for the original black and green alternate.
+- **Settings → Audio** lets you replace the original menu track Overtime and its arena edit with music from your device. Files remain in this browser. The stoppage cue plays before the next puck drop.
+- The ice crew drives a lap between regulation periods while you review the stats. Start the next period at any time.
+- Run the browser checks with the --show and --booth options of _studio/tools/check.cjs.
+
 ## Broadcast update
 
 - Open **Settings → Audio → Preview commentary** to hear a sample. Adjust the commentary volume or switch off the replay analyst independently.
-- The 208 original calls in assets/booth use synthetic [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voices. They play locally after loading. The game picks clips in response to the play and gives goals priority over routine calls.
+- The 468 original calls in assets/booth use synthetic [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voices. They play locally after loading. The game picks clips in response to the play and gives goals priority over routine calls.
 - **Shop → CHEL Hanging Crest** shows three Blender renders of the supplied print. The colours illustrate a possible finish. The printable file stays private.
 
 ## Arena update

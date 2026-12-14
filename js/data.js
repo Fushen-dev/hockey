@@ -17,7 +17,7 @@ export const LEAGUE_TEAMS = ROSTERS.map(([[a, city, name, c, d, shape, emblem, a
   const dm = pl.filter(p => ['LD', 'RD'].includes(p[2])).map(p => p[3]);
   const g = pl.filter(p => p[2] === 'G').map(p => p[3]);
   const off = Math.round(avg(fw)), def = Math.round(avg(dm)), gol = g[0] || 80;
-  return [a, city, name, c, d, d, c, Math.round(off * 0.45 + def * 0.3 + gol * 0.25), off, def, gol, shape, emblem, arena];
+  return [a, city, name, c, d, a==='DAL'?'#080d10':d, a==='DAL'?'#71ff28':c, Math.round(off * 0.45 + def * 0.3 + gol * 0.25), off, def, gol, shape, emblem, arena];
 });
 export const NHL_TEAMS = LEAGUE_TEAMS;
 

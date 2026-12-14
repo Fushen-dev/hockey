@@ -36,7 +36,7 @@ function side(kind, el, mode) {
     const prevKey = focused()?.dataset.key;
     opts.innerHTML = '';
     opts.append(
-      optRow({ key: `uni-${kind}`, label: 'Uniform', options: UNI, get: () => state[kind + 'Uni'], set: v => (state[kind + 'Uni'] = v), onChange: refreshStage }),
+      optRow({ key: `uni-${kind}`, label: 'Uniform', options: state[kind]==='DAL'?[...UNI.slice(0,2),['alt','Neon Black']]:UNI, get: () => state[kind + 'Uni'], set: v => (state[kind + 'Uni'] = v), onChange: refreshStage }),
       optRow({ key: `g-${kind}`, label: 'Starting goalie', options: gs.map((g, i) => [i, `${g.name.split(' ').pop()} · ${g.ovr}`]), get: () => state[kind + 'G'] || 0, set: v => (state[kind + 'G'] = v), onChange: () => paintRoster() })
     );
     if (prevKey && prevKey.endsWith(kind) && (prevKey.startsWith('uni') || prevKey.startsWith('g-'))) setFocus(opts.querySelector(`[data-key="${prevKey}"]`), true);

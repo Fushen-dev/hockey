@@ -1,5 +1,7 @@
 // A single download contains independent MP3s. Decode only the current call.
 // The event priority and generation guard keep late network/decode results off air.
+import { ROSTERS } from './rosters.js';
+const byName=new Map(ROSTERS.flatMap(([t,players])=>players.map((p,i)=>[p[0],'name.'+t[0]+'.'+i])));
 import { state, TM } from './data.js';
 import { voiceContext, duckArena } from './audio.js';
 
@@ -11,14 +13,14 @@ const levels={
   shot:3, one:3, backhand:3, hit:3,
   pad:4, glove:4, rebound:4, blocker:4, block:4, post:4, ice:4, offside:4,
   penalty:5, injury:5, fight:5, fightend:5, period:5, overtime:5,
-  win:6, goal:6, first:6, late:6, otgoal:6, sogoal:6, lead:6, tie:6, final:6, soend:6
+  name:2, roar:6, win:6, goal:6, first:6, late:6, otgoal:6, sogoal:6, lead:6, tie:6, final:6, soend:6
 };
 const enabled=()=>state.commOn && !state.muted && state.commVol>0;
 
 export function loadBooth(){
   if(loading) return loading;
   const get=async(name,method)=>{
-    const res=await fetch('assets/booth/'+name);
+    const res=await fetch('assets/booth/'+name+'?v=show2');
     if(!res.ok) throw Error('Audio unavailable');
     return res[method]();
   };
@@ -57,18 +59,18 @@ export function stopBooth(){
 }
 export function updateBooth(){
   if(!enabled() || (current?.analyst && !state.analysisOn)) cut();
-  else if(current?.gain) current.gain.gain.value=state.commVol;
+  else if(current?.gain) current.gain.gain.value=state.commVol * (current.priority===6 ? 1.14 : 1);
 }
 
-export function call(key,detail='',after=''){
+export function call(key,detail='',after='',scorer=''){
   const now=performance.now(), type=key.split('.')[0];
   const analyst=type==='analysis', priority=levels[type]??1;
   if(analyst && !state.analysisOn) return;
   if(current && current.priority>=priority) return;
   // Leave space for skating, crowd noise and the sound of the puck.
-  const gap=priority===1?4100:priority===3?1150:priority===4?700:0;
-  if(now-(lastCall.get(priority)??-Infinity)<gap) return;
-  if(priority<=3 && now-(lastCall.get(key)??-Infinity)<(type==='team'||type==='player'?20000:3200)) return;
+  const gap=type==='name'?1650:priority===1?3100:priority===3?1150:priority===4?700:0;
+  if(!after && now-(lastCall.get(priority)??-Infinity)<gap) return;
+  if(priority<=3 && !after && now-(lastCall.get(key)??-Infinity)<(type==='name'?6500:type==='team'||type==='player'?15000:3200)) return;
   cut();
   lastCall.set(priority,now); lastCall.set(key,now);
   const ticket=epoch;
@@ -78,6 +80,10 @@ export function call(key,detail='',after=''){
     if(epoch!==ticket) return;
     current=null;
     duckArena(false);
+    if(scorer && enabled() && byName.has(scorer)){
+      call(byName.get(scorer),scorer+'!',after);
+      return;
+    }
     if(after && state.analysisOn) follow=setTimeout(()=>{
       if(epoch===ticket) call('analysis.'+after);
     },320);
@@ -105,6 +111,15 @@ export function call(key,detail='',after=''){
         const node=ctx.createBufferSource(),gain=ctx.createGain();
         node.buffer=sound;
         gain.gain.value=state.commVol;
+        if(priority===6){
+          gain.gain.value=state.commVol*1.14;
+          if(type!=='roar'){
+            const t=ctx.currentTime;
+            node.playbackRate.setValueAtTime(1.04,t);
+            node.playbackRate.linearRampToValueAtTime(1.16,t+.26);
+            node.playbackRate.linearRampToValueAtTime(1.01,t+.89);
+          }
+        }
         node.connect(gain).connect(ctx.destination);
         current.node=node; current.gain=gain;
         node.onended=done;
@@ -141,7 +156,10 @@ export function describeGoal(g,side,detail){
     else if(diff===0) key='tie';
     else if(diff===1) key='lead';
   }
-  call(key,detail,g.mode!=='5v5'||key==='otgoal'?'':key==='first'||key==='tie'?key:'goal');
+  const analysis=g.mode!=='5v5'||key==='otgoal'?'':key==='first'||key==='tie'?key:'goal';
+  const scorer=g.goalEvents?.at(-1)?.scorer;
+  if((key==='first'||key==='goal'||key==='lead') && (g.score[side]===1||Math.random()<.6)) key='roar';
+  call(key,detail,analysis,scorer);
 }
 export function describeFinal(g){
   const id=club(g.score[0]>g.score[1]?0:1);
@@ -165,7 +183,8 @@ export function trackPlay(g){
   const entered=x>6.8 && (!g.boothZone || otherSide);
   const close=x>13 && x<17.5 && Math.abs(p.position.z)<2.7;
   const name=u.info.name;
-  if(entered) call(id?'team.'+id:'rush');
+  if(changed && byName.has(name) && (!entered || Math.random()<.55)) call(byName.get(name),name);
+  else if(entered) call(id?'team.'+id:'rush');
   else if(close && !g.boothSlot) call('slot');
   else if(changed && g.boothCarrier){
     if(id && name===catalog.names[id][1]) call('player.'+id);

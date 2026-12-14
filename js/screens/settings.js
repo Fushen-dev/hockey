@@ -80,11 +80,11 @@ register('settings', {
         h('div', {class:'booth-preview'},
           btn('Preview commentary', () => {
             if (state.muted || !state.commOn || !state.commVol) return toast('Enable game audio and turn up commentary first.', 'warn');
-            stopBooth(); call('first', '', 'first');
+            stopBooth(); call('roar', '', 'first');
           }, '', {key:'preview-voice'}),
           btn('Stop', stopBooth, '', {key:'stop-voice'}))
       ];
-      if (name === 'Audio') rows.push(h('div', { class: 'opt-group' }, 'Arena DJ · files saved in this browser'), trackPicker('entrance', 'Entrance'), trackPicker('goal', 'Goal song'), trackPicker('stoppage', 'Stoppage'));
+      if (name === 'Audio') rows.push(h('div', { class: 'opt-group' }, 'Arena DJ · files saved in this browser'), trackPicker('entrance', 'Entrance'), trackPicker('goal', 'Goal song'), trackPicker('stoppage', 'Stoppage'), trackPicker('menu','Menu'), trackPicker('break','Intermission'));
       if (name === 'Controls') rows = [
         h('div', { class: 'opt-group' }, 'Keyboard · gameplay'), ...ACTIONS.map(([a, l]) => bindRow(a, l)),
         h('div', { style: { padding: '1rem 1.1rem', display: 'flex', gap: '.6rem' } }, btn('Restore defaults', () => { save.bindings = { ...DEFAULT_BINDINGS }; persist(); toast('Controls reset'); rerender(); }, '', { key: 'rbind' })),

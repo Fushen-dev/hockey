@@ -56,16 +56,25 @@ module.exports=async function checkArena(p) {
   }
   await p.evaluate(()=>{
     window.__starts=0
+    const play=HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play=function(){window.__song=this;return play.call(this)}
+    const sound=AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start=function(...args){
+      if(Math.abs(this.buffer.duration-.48)<.001)window.__whistle=true
+      return sound.apply(this,args)
+    }
     const start=OscillatorNode.prototype.start
     OscillatorNode.prototype.start=function(...args){window.__starts++; return start.apply(this,args)}
   })
   for(const cue of ['Entrance','Goal','Whistle']){
     const count=await p.evaluate(()=>window.__starts)
     await p.locator('[data-key=cue-'+cue+']').click()
-    assert.ok(await p.evaluate(()=>window.__starts)>count+10)
+    if(cue==='Whistle'){
+      await p.waitForFunction(()=>window.__whistle && window.__song?.currentTime>0 && __song.src.endsWith('break.mp3'),null,{timeout:5000})
+    } else assert.ok(await p.evaluate(()=>window.__starts)>count+10)
     await p.locator('[data-key=stop]').click()
   }
-  console.log('All three Web Audio cues scheduled')
+  console.log('Entrance, goal, whistle and arena edit passed')
   await p.locator('[data-key=dj]').click()
   await p.waitForSelector('.dj-picker')
   await shot('settings')
