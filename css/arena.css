@@ -92,3 +92,15 @@
   #modal.ice-break .modal-box{width:95%;max-height:36vh;padding:12px}
 }
 #gameWrap:has(.ice-break) :is(#lower,#playerHud,#gameBar,#touchUI,#banner){visibility:hidden}
+
+.news.soundtrack{border-left:3px solid #65eba0;padding:.72rem 1rem}
+.news.soundtrack b{margin-bottom:0}
+#menuPlaylist{position:fixed;right:2vw;bottom:7vh;z-index:60;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;width:min(380px,96vw);padding:12px;background:#091524;color:white;border:1px solid #395573;border-top:3px solid #65eba0;box-shadow:0 16px 55px #0009;max-height:80vh;overflow:auto;font:600 12px var(--body)}
+#menuPlaylist select,#menuPlaylist button{background:#193048;color:white;font:700 15px var(--body);padding:7px;cursor:pointer;border:0;min-width:0}
+#menuPlaylist iframe{grid-column:1/-1;width:100%;border:0;border-radius:12px}
+#menuPlaylist a{color:#77edaf}
+#menuPlaylist small{color:#c3d5ed}
+#menuPlaylist{grid-template-columns:1fr 34px 34px}
+#menuPlaylist.left{right:auto;left:2vw}
+#menuPlaylist a{grid-column:2/-1;text-align:right}
+#menuPlaylist select{width:100%}

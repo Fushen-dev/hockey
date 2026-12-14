@@ -4,6 +4,10 @@ A fan-made, console-style browser hockey game for GitHub Pages. It has a real-ti
 
 > **Fan project.** Not affiliated with or endorsed by the NHL, the NHLPA or EA. Team names, player names and colours are used for identification only. In-game team crests use original artwork. The store shows the supplied product photographs.
 
+## Menu soundtrack
+
+Select **NHL 26 Soundtrack** under Featured and press Play in Spotify. Use the dropdown to change tracks, the arrows to move the player or × to restore local music. On small screens choose **Music → NHL 26 Soundtrack → Use for menu music**. Your browser remembers your selection. Spotify controls playback and may provide previews. The menu player stops when a match begins.
+
 ## Ice crew update
 
 - Choose Dallas and set **Uniform → Neon Black** for the original black and green alternate.

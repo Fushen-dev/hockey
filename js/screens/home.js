@@ -2,6 +2,7 @@ import { register, h, go, ctx, setFocus, wipe } from '../ui.js';
 import { TABS, artStyle, stageHome, esc, MODES, crest } from '../app.js';
 import { TM, state, customPro } from '../data.js';
 import { save, level } from '../store.js';
+import {selections,selectMusic} from '../menu-playlist.js';
 import { uiSound } from '../menuaudio.js';
 
 let tabIdx = 0;
@@ -53,6 +54,11 @@ function rail(tab) {
     h('small', {}, 'Your season'),
     h('b', {}, s.gp ? `${s.w}-${s.l}-${s.otl} · LV ${lv.lv}` : 'No games played yet'),
     h('p', {}, s.gp ? `${s.gf} goals for, ${s.ga} against across ${s.gp} game${s.gp === 1 ? '' : 's'}.` : 'Finish a Quick Play or Tournament game and it will be recorded here.')));
+  cards.push(h('button',{class:'f news soundtrack','data-key':'nhl26','data-a':'', onclick:()=>{
+    if(!state.musicVol) return go('settings',{cat:2});
+    if(!document.getElementById('menuPlaylist'))selectMusic(selections[0][2]);
+    else document.querySelector('#menuPlaylist select').focus();
+  }},h('small',{},'Spotify  /  Menu music'),h('b',{},'▶  NHL 26 Soundtrack')));
   cards.push(h('button', { class: 'f news', 'data-key': 'n-build', 'data-a': '', onclick: () => go('credits', { roadmap: true }) },
     h('small', {}, 'Build notes'), h('b', {}, 'Broadcast update'), h('p', {}, 'Meet the new commentary team. See the 3D crest in Shop.')));
   return h('aside', { class: 'rail' }, h('div', { class: 'rail-h', 'data-a': '' }, h('span', { class: 'kicker' }, 'Featured')), cards);

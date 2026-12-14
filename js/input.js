@@ -81,7 +81,7 @@ function modalNav(e) {
 // ---------- menus ----------
 function menuDown(e) {
   const t = e.target;
-  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) {
+  if (t && (t.tagName === 'SELECT' || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) {
     if (e.key === 'Enter' || e.key === 'Escape') { t.blur(); e.preventDefault(); }
     return;
   }

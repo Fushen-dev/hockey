@@ -1,11 +1,14 @@
+import {openPlayer,closePlayer,selectMusic} from './menu-playlist.js';
 import {menuTrack} from './arena-dj.js';
 let theme, generation=0;
 async function playTheme(){
   const id=++generation;
+  theme?.pause();theme=null;
+  clearInterval(timer);
+  closePlayer();
+  if(!vol.music || openPlayer())return;
   const url=await menuTrack();
   if(!playing || id!==generation) return;
-  if(theme) theme.pause();
-  clearInterval(timer);
   theme=new Audio(url);
   theme.loop=true;
   theme.volume=vol.music*.58;
@@ -16,7 +19,8 @@ async function playTheme(){
     }
   }
 }
-window.addEventListener('menu-track',()=>{if(playing) playTheme();});
+window.addEventListener('menu-source',()=>{if(playing) playTheme();});
+window.addEventListener('menu-track',()=>selectMusic(''));
 let ctx = null, master = null, musicBus = null, uiBus = null, crowdBus = null, comp = null;
 let playing = false, timer = 0, step = 0, nextTime = 0, crowdSrc = null;
 const vol = { music: 0.6, ui: 0.7, crowd: 0.7 };
@@ -38,7 +42,9 @@ export function initMenuAudio() {
 }
 
 export function setMenuVolumes({ music, ui, crowd }) {
+  const audible=vol.music>0;
   if (music !== undefined) vol.music = music;
+  if(playing && audible!==(vol.music>0)) playTheme();
   if(theme) theme.volume=vol.music*.58;
   if (ui !== undefined) vol.ui = ui;
   if (crowd !== undefined) vol.crowd = crowd;
@@ -152,7 +158,7 @@ export function startMusic() {
 }
 export function stopMusic(fade = 0.6) {
   if (!ctx || !playing) return;
-  playing = false; generation++; theme?.pause(); theme=null;
+  playing = false; closePlayer(); generation++; theme?.pause(); theme=null;
   const t = ctx.currentTime;
   musicBus.gain.cancelScheduledValues(t); musicBus.gain.setValueAtTime(musicBus.gain.value, t); musicBus.gain.linearRampToValueAtTime(0.0001, t + fade);
   clearInterval(timer); timer = null;

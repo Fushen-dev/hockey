@@ -6,12 +6,7 @@ import { stageFor } from '../app.js';
 
 // The player is only created on selection. Provider audio uses Spotify's
 // own controls and never gets routed through the match audio graph.
-const selections = [
-  ['NHL 26 Soundtrack', 'EA SPORTS NHL', 'playlist/3MmcRDXnOcGUGCefCDwL39'],
-  ['Chelsea Dagger', 'The Fratellis', 'track/1bCmvezFg5MRcENzCGG1Cy'],
-  ['All The Small Things', 'blink-182', 'track/2m1hi0nfMR9vdGC8UcrnwU'],
-  ['Kernkraft 400', 'Zombie Nation · Sport Chant Stadium Remix', 'track/3f2fyR55BFMl3ZWS5S3BUZ']
-];
+import {selections,selectMusic} from '../menu-playlist.js';
 let resumeMenu=false;
 register('music',{
   title:'Arena music',kicker:'CHEL 27',
@@ -47,7 +42,9 @@ register('music',{
         const link=h('a',{class:'f btn primary',target:'_blank',rel:'noopener noreferrer',href:'https://open.spotify.com/'+id},'Open in Spotify');
         deck.replaceChildren(h('div',{class:'kicker'},'Spotify  /  '+artist),
           h('iframe',{title:name,src:'https://open.spotify.com/embed/'+id+'?theme=0',width:'100%',height:id.startsWith('playlist')?232:152,allow:'autoplay; encrypted-media; fullscreen; picture-in-picture',referrerpolicy:'strict-origin-when-cross-origin'}),
-          link,btn('Back to house mix',()=>{reset();setFocus(button,true);},'',{key:'house'}),
+          btn('Use for menu music',()=>{
+            selectMusic(id); resumeMenu=true; go('home',{}, {root:true});
+          },'primary',{key:'use-menu'}),link,btn('Back to house mix',()=>{reset();setFocus(button,true);},'',{key:'house'}),
           h('p',{class:'music-note'},'Use the Spotify player to start playback. Availability and preview length depend on Spotify.'));
       }},h('span',{},h('b',{},name),h('small',{},artist)),h('span',{'aria-hidden':'true'},'▶'));
       list.append(button);
