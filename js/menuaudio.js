@@ -138,7 +138,7 @@ export function stopMusic(fade = 0.6) {
   playing = false;
   const t = ctx.currentTime;
   musicBus.gain.cancelScheduledValues(t); musicBus.gain.setValueAtTime(musicBus.gain.value, t); musicBus.gain.linearRampToValueAtTime(0.0001, t + fade);
-  setTimeout(() => { if (!playing) clearInterval(timer); }, fade * 1000 + 50);
+  clearInterval(timer); timer = null;
   stopCrowd();
 }
 export const musicPlaying = () => playing;

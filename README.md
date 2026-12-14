@@ -2,7 +2,14 @@
 
 A fan-made, console-style browser hockey game for GitHub Pages. It has a real-time 3D game engine, the 32 NHL clubs with their real players, franchise and career modes, online head-to-head, a highlight library and a merch store.
 
-> **Fan project.** Not affiliated with or endorsed by the NHL, the NHLPA or EA. Team names, player names and colours are used for identification only. Every crest, arena, model, song and sound in the game is original. No EA or NHL artwork or logos are included.
+> **Fan project.** Not affiliated with or endorsed by the NHL, the NHLPA or EA. Team names, player names and colours are used for identification only. In-game team crests use original artwork. The store shows the supplied product photographs.
+
+## Arena update
+
+- Use **Music** next to Shop for the [NHL 26 playlist](https://open.spotify.com/playlist/3MmcRDXnOcGUGCefCDwL39) and three stadium tracks. Spotify loads only after a selection. Open the provider link to keep listening when you leave the Music screen.
+- Use **Music → Set your tracks** to assign audio files to entrances, goals or whistles. Files stay in this browser using IndexedDB. Reset each cue to return to the house mix.
+- **Cam → End zone** looks up the ice. Up skates toward the far goal. The broadcast camera remains the default.
+- **Shop** lists one engraved coaster and a decal alongside the crest display. The mug and apple illustrate the products in use. Checkout stays disabled while payment links are blank.
 
 ## Skater update
 
@@ -19,7 +26,7 @@ python3 -m http.server 8000
 
 ES modules don't load from `file://`, so you need a server. There is no build step and no npm install: Three.js and the fonts are vendored in the repo.
 
-**Publish on GitHub Pages:** go to Settings → Pages → *Deploy from a branch*, pick `main` and `/ (root)`, and save.
+**Publish on GitHub Pages:** go to Settings → Pages → *Deploy from a branch*, pick `chel27-skater-upgrade` and `/ (root)`, and save.
 
 ## Modes
 
@@ -91,6 +98,6 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the module map and [`docs
 
 - Three.js r128 (MIT), `vendor/`
 - Saira & Saira Condensed (SIL Open Font License), `assets/fonts/`
-- Music and sound: synthesised live in the browser
+- Web Audio synthesizes the house mix, including short rink organ arrangements of O Canada and When the Saints Go Marching In. Spotify hosts its own recordings.
 
 

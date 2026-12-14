@@ -149,20 +149,50 @@ export function playRoar(sec = 2) {
   g.gain.setValueAtTime(0.001, n); g.gain.exponentialRampToValueAtTime(0.25, n + 0.25); g.gain.exponentialRampToValueAtTime(0.001, n + sec);
   s.connect(f); f.connect(g); g.connect(crowdBus()); s.start(n);
 }
-export function playGoalSong(abbr) { // each club gets its own short riff
-  if (state.muted) return;
-  ensureAudio();
-  if (!actx) return;
-  if (playDJ("goal", 5, state.musicVol)) return;
-  let h = 7; for (const ch of abbr) h = (h * 31 + ch.charCodeAt(0)) | 0;
-  const sc = [0, 2, 4, 7, 9, 12], t0 = actx.currentTime + 0.5;
-  for (let i = 0; i < 8; i++) {
-    const o = actx.createOscillator(), g = actx.createGain(), t = t0 + i * 0.22;
-    o.type = 'square'; o.frequency.value = 261.6 * Math.pow(2, sc[((h >> (i * 2)) & 7) % 6] / 12);
-    g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
-    o.connect(g); g.connect(bus()); o.start(t); o.stop(t + 0.21);
+// New organ arrangements of traditional rink music. Notes use MIDI pitch
+// and beats. Each voicing has a short slapback and a rotating speaker.
+function organPhrase(notes, beat, key, at) {
+  const mix=entranceBus, delay=actx.createDelay(), echo=actx.createGain();
+  const swell=actx.createGain(), spin=actx.createOscillator(), depth=actx.createGain();
+  spin.frequency.value=5.8; depth.gain.value=.085;
+  spin.connect(depth); depth.connect(swell.gain);
+  swell.connect(mix); swell.connect(delay); delay.delayTime.value=.139;
+  echo.gain.value=.19; delay.connect(echo); echo.connect(mix);
+  const wave=actx.createPeriodicWave(new Float32Array(9),new Float32Array([0,1,.48,.31,.21,.06,.11,0,.06]));
+  let t=actx.currentTime+at;
+  spin.start(t);
+  for(const [pitch,beats,bass] of notes){
+    const length=beat*beats;
+    for(const [note,level] of [[pitch,.165],[pitch-12,.064],[bass,.097],[bass+7,.048]]){
+      const o=actx.createOscillator(),g=actx.createGain();
+      o.setPeriodicWave(wave);
+      o.frequency.value=440*Math.pow(2,(note+key-69)/12);
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(level,t+.012);
+      g.gain.setValueAtTime(level*.84,t+length*.76); g.gain.linearRampToValueAtTime(0,t+length);
+      o.connect(g); g.connect(swell); o.start(t); o.stop(t+length+.01);
+    }
+    t+=length;
   }
+  spin.stop(t+.2);
 }
+const saints=[[60,1,36],[64,1,40],[65,1,41],[67,3,43],[60,1,36],[64,1,40],[65,1,41],[67,3,43],[60,1,36],[64,1,40],[65,1,41],[67,2,43],[64,2,36],[60,2,36],[64,2,40],[62,3,43]];
+const canada=[[64,1.5,36],[67,.5,40],[67,3,36],[60,1,36],[62,1,43],[64,1,40],[65,1,41],[67,1,40],[69,1,41],[62,1,38],[62,3,43]];
+function beginCue(cue,seconds) {
+  stopArenaMusic();
+  if(state.muted || !state.musicVol) return false;
+  ensureAudio();
+  if(!actx || playDJ(cue,seconds,state.musicVol)) return false;
+  entranceBus=actx.createGain();
+  entranceBus.gain.value=state.musicVol;
+  entranceBus.connect(actx.destination);
+  return true;
+}
+export function playGoalSong(abbr) {
+  if(!beginCue('goal',5.25)) return;
+  const key=abbr==='STL'?3:(abbr.charCodeAt(0)%5);
+  organPhrase(saints,.168,key,.53);
+}
+
 
 // ---------- Phase 4: arena organ stingers + pregame entrance music (original, synthesised) ----------
 const ORGAN_RIFFS = [
@@ -172,16 +202,13 @@ const ORGAN_RIFFS = [
   [[12, 0.16], [11, 0.16], [9, 0.16], [7, 0.16], [9, 0.32], [12, 0.5]]
 ];
 export function playOrgan(i = Math.floor(Math.random() * ORGAN_RIFFS.length)) {
-  if (state.muted) return;
-  ensureAudio();
-  if (!actx) return;
-  if (playDJ("stoppage", 2, state.musicVol)) return;
+  if (!beginCue('stoppage', 2)) return;
   let t = actx.currentTime + 0.05;
   for (const [semi, len] of ORGAN_RIFFS[i % ORGAN_RIFFS.length]) {
     const f = 293.66 * Math.pow(2, semi / 12);
     const g = actx.createGain();
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.02); g.gain.setValueAtTime(0.06, t + len * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-    g.connect(bus());
+    g.connect(entranceBus);
     for (const [mul, type, amp] of [[1, 'square', 1], [2, 'sine', 0.6], [0.5, 'sine', 0.5], [3, 'sine', 0.25]]) {
       const o = actx.createOscillator(), og = actx.createGain();
       o.type = type; o.frequency.value = f * mul; og.gain.value = amp * (type === 'square' ? 0.35 : 1);
@@ -217,12 +244,12 @@ export function playHit() {
 let entranceBus = null;
 export function stopArenaMusic() { stopDJ(); if (entranceBus) { entranceBus.disconnect(); entranceBus = null; } }
 export function playEntrance(sec = 13) {
-  if (state.muted) return;
-  ensureAudio();
-  if (!actx) return;
-  stopArenaMusic();
-  if (playDJ("entrance", sec, state.musicVol)) return;
-  entranceBus = actx.createGain(); entranceBus.gain.value = state.musicVol ?? 0.6; entranceBus.connect(bus());
+  if (!beginCue('entrance',sec)) return;
+  if (['TOR','MTL','OTT','WPG','EDM','CGY','VAN'].includes(state.home)) {
+    organPhrase(canada,.76,3,.15);
+    return;
+  }
+  entranceBus.gain.value *= .72;
   const bpm = 126, beat = 60 / bpm, t0 = actx.currentTime + 0.05;
   const roots = [45, 41, 43, 40];                       // A  F  G  E  (MIDI) — one chord per bar
   const midi = m => 440 * Math.pow(2, (m - 69) / 12);

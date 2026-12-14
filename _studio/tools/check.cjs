@@ -5,7 +5,7 @@ const server=http.createServer((req,res)=>{
  const url=new URL(req.url,'http://localhost').pathname
  const file=path.resolve(root,url.slice(8)||'index.html')
  if(!url.startsWith('/chel27/')||!file.startsWith(root+path.sep)||!fs.statSync(file,{throwIfNoEntry:false})?.isFile())return res.writeHead(404).end()
- res.setHeader('Content-Type',({js:'text/javascript',css:'text/css',glb:'model/gltf-binary',html:'text/html',json:'application/json',woff2:'font/woff2',svg:'image/svg+xml',png:'image/png'})[file.split('.').pop()]||'application/octet-stream')
+ res.setHeader('Content-Type',({js:'text/javascript',css:'text/css',glb:'model/gltf-binary',html:'text/html',json:'application/json',woff2:'font/woff2',svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg'})[file.split('.').pop()]||'application/octet-stream')
  fs.createReadStream(file).pipe(res)
 })
 server.listen(process.argv.includes('--serve')?8027:0,'127.0.0.1',async()=>{
@@ -24,6 +24,10 @@ server.listen(process.argv.includes('--serve')?8027:0,'127.0.0.1',async()=>{
  await p.waitForSelector('#bootPress:enabled',{timeout:90000})
  await p.keyboard.press('Enter')
  await p.waitForSelector('.tile'); await p.waitForTimeout(1500)
+ if(process.argv.includes('--arena')) {
+   await require('./arena-test.cjs')(p)
+   return
+ }
  console.log(await p.evaluate(()=>[THREE.REVISION,Object.keys(__bl.TM).length,document.querySelectorAll('.tile').length]))
  await p.screenshot({path:'reports/'+path.basename(root)+'-home.png'})
  await p.evaluate(()=>window.__bl.go('custom',{cat:5},{root:true}))

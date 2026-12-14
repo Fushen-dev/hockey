@@ -1,3 +1,4 @@
+import { houseLights, updateBowl } from './arena-show.js';
 import { TM, customPro, state, getLineup, BOOKS, ARENAS } from './data.js';
 import { playSfx, speakComm, playRoar, playGoalSong, startAmbience, stopAmbience, setCrowdLevel, playOrgan, playEntrance, playHit, stopArenaMusic } from './audio.js';
 import { skate as animateSkater, posePlayer, replayPose, releasePlayer } from './skater.js';
@@ -103,6 +104,7 @@ export function togglePause() {
 export function stopGame() {
   if (game && game.removeAimPointer) game.removeAimPointer();
   cancelAnimationFrame(raf);
+  document.getElementById('pgCard')?.classList.remove('on');
   stopAmbience();
   raf = 0;
   game = null;
@@ -125,6 +127,7 @@ export function startGame() {
   const isPractice = state.mode === 'practice';
   const homeT = TM[state.home];
   const awayT = TM[state.away];
+  engine.drawRibbon(homeT);
   recolorCrowd(homeT.c, awayT.c);
   paintIce(homeT, awayT);
 
@@ -167,7 +170,6 @@ export function startGame() {
     crowdExcite: 0,
     aimPoint: new THREE.Vector3(17.0, 0.08, 0),
     aimHasPointer: false,
-    introTimer: 5.5
   };
 
   // Player & Pass Target Ring Indicators
@@ -319,7 +321,7 @@ export function startGame() {
 
   $('replayBadge').classList.remove('on');
   $('modal').classList.remove('on');
-  speakComm(`Welcome to tonight's matchup: ${awayT.full} at ${homeT.full}!`, true);
+  if (state.pregame === false || isPractice || isShootout) speakComm(`Welcome to tonight's matchup: ${awayT.full} at ${homeT.full}!`, true);
   updateBug();
   updatePlayerHud();
   $('gameStatus').textContent = isShootout
@@ -331,7 +333,7 @@ export function startGame() {
 
   if (game.faceoff > 0) armFaceoff();
   pregameLightsOff();
-  if (!isShootout && !isPractice && state.pregame !== false) { game.pregame = { t: 0, dur: 13, stage: -1 }; game.introTimer = 15; $('banner').classList.remove('on'); $('lower').classList.remove('on'); }
+  if (!isShootout && !isPractice && state.pregame !== false) { game.pregame = { t: 0, dur: 13, stage: -1 }; $('banner').classList.remove('on'); $('lower').classList.remove('on'); }
   last = performance.now();
   acc = 0;
   raf = requestAnimationFrame(loop);
@@ -382,7 +384,10 @@ function resetFaceoff(fx = 0, fz = 0, label = 'CENTER ICE') {
   showBanner('FACEOFF', label, 0.9);
   showLower();
   playSfx('whistle');
-  if (Math.random() < 0.55) setTimeout(() => game && !game.over && playOrgan(), 450);
+  const draw = game.fo;
+  setTimeout(() => {
+    if (game?.fo === draw && !game.over && !game.paused && game.faceoff > 0 && !draw.dropped) playOrgan();
+  }, 170);
 }
 
 function showLower() { // broadcast lower-thirds: forwards on the ice
@@ -594,7 +599,7 @@ export function triggerShoot(power = 1, who = null) {
     const back = rin ? !!rin.b : !!keys.b;
     const kind = isOneTimer ? 'ONE-TIMER' : back ? 'BACKHAND' : power < 0.28 ? 'SNAPSHOT' : power < 0.62 ? 'WRIST SHOT' : 'SLAP SHOT';
     const spd = (15.5 + power * 11.5) * (isOneTimer ? 1.25 : 1) * (back ? 0.85 : 1);
-    const keyboardAim = rin ? clamp(rin.z || 0, -1, 1) : (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
+    const keyboardAim = rin ? clamp(rin.z || 0, -1, 1) : keyboardSideAim();
     const target = !rin && game.aimHasPointer
       ? game.aimPoint.clone()
       : new THREE.Vector3(sdir * 17.45, 0.08, p.position.z + keyboardAim * 5.5);
@@ -953,6 +958,7 @@ export function faceoffPress(side = 0) {
   return true;
 }
 function resolveFaceoff(win, why) {
+  stopArenaMusic();
   game.faceoff = 0;
   game.puck.position.y = 0.05;
   const aiC = game.players.find(p => p.userData.side === 1 && !p.userData.goalie && p.userData.penTimer <= 0);
@@ -1019,51 +1025,17 @@ function pgCard(kicker, title, rows) {
 }
 const pgRows = T => getLineup(T).map((p, i) => `<span><i>${['C', 'LW', 'RW', 'LD', 'RD'][i]}</i>#${p.num} ${p.name}</span>`).join('');
 
-// Pregame light show: arena goes dark, team-coloured beams sweep the ice and crowd, strobes on every cut, lights blaze up for puck drop.
-function pregameLights(pg) {
-  if (!engine || !engine.entranceLights) return;
-  const t = pg.t, H = TM[state.home], A = TM[state.away];
-  const up = t < 10 ? 0 : Math.min(1, (t - 10) / 3);            // 0 = dark show, 1 = full house lights
-  const dark = 0.12 + 0.88 * up;
-  if (engine.hemi) engine.hemi.intensity = 0.95 * dark;
-  if (engine.mainLight) engine.mainLight.intensity = 1.1 * dark;
-  if (engine.rimLight) engine.rimLight.intensity = 0.65 * dark;
-  const flash = state.reduceFlash ? 0 : Math.max(0, 1 - ((t % 3) / 0.65));               // strobe on each stage cut
-  const cols = [H.c, A.c, H.d || H.c, A.d || A.c, 0xffffff, 0xffffff];
-  engine.entranceLights.forEach((light, i) => {
-    const sweep = t * 0.9 + i * 1.1;
-    light.target.position.set(Math.sin(sweep) * 16, 0, Math.cos(sweep * 0.8) * 7);
-    light.color.set(i < 4 ? cols[i] : 0xffffff);
-    light.intensity = (1 - up) * (7 + flash * 10) + (i >= 4 ? 0 : 0);
-    const bm = engine.beams[i];
-    if (bm) {
-      bm.cone.visible = up < 1;
-      bm.cone.position.copy(light.position);
-      bm.cone.lookAt(light.target.position);
-      bm.cone.rotateX(Math.PI / 2);                              // cone axis (-Y) -> along look direction
-      bm.cone.material.color.copy(light.color);
-      bm.cone.material.opacity = (1 - up) * (0.16 + flash * 0.2);
-    }
-  });
-  if (engine.iceWash) { engine.iceWash.color.set(Math.floor(t * 2) % 2 ? H.c : A.c); engine.iceWash.intensity = (1 - up) * (1.2 + flash * 3); }
-}
 function pregameLightsOff() {
-  if (!engine) return;
-  if (engine.hemi) engine.hemi.intensity = 0.95;
-  if (engine.mainLight) engine.mainLight.intensity = 1.1;
-  if (engine.rimLight) engine.rimLight.intensity = 0.65;
-  if (engine.entranceLights) engine.entranceLights.forEach(l => { l.intensity = 0; });
-  if (engine.beams) engine.beams.forEach(b => { b.cone.visible = false; });
-  if (engine.iceWash) { engine.iceWash.intensity = 0; engine.iceWash.color.set(0x58c8ff); }
+  houseLights(engine, null, state, TM[state.home], TM[state.away]);
 }
 function updatePregame(dt) {
   const pg = game.pregame;
   pg.t += dt;
-  pregameLights(pg);
+  houseLights(engine, pg, state, TM[state.home], TM[state.away]);
   const H = TM[state.home], A = TM[state.away], ar = ARENAS[state.arena] || {};
   const st = pg.t < 3 ? 0 : pg.t < 6 ? 1 : pg.t < 9 ? 2 : pg.t < 11 ? 3 : 4;
   if (st !== pg.stage) {
-    pg.stage = st; pg.cut = st > 0 && st < 4;
+    pg.stage = st; pg.cut = st < 4;
     if (st > 0) playHit();
     if (st === 0) { pgCard(`Live from ${ar.name || 'the arena'}`, `${A.full} at ${H.full}`); playRoar(2.5); playEntrance(13); speakComm(`Good evening and welcome to ${ar.name || 'the arena'}! ${A.full} visit ${H.full} tonight.`, true); }
     if (st === 1) pgCard(`${A.city} · Starting lineup`, A.name, pgRows(A));
@@ -1081,7 +1053,6 @@ function endPregame() {
   game.pregame = null;
   stopArenaMusic();
   pregameLightsOff();
-  game.introTimer = Math.min(game.introTimer, 1.2);
   const el = document.getElementById('pgCard'); if (el) el.classList.remove('on');
   armFaceoff();
   showBanner('FACEOFF', 'WAIT FOR THE DROP — THEN SPACE OR F', 1.05);
@@ -1197,22 +1168,6 @@ function netAnimate(dt) {
 /* ---------- IRL HOCKEY STRATEGY AI ---------- */
 function updateAI(dt) {
   const mult = diffMult();
-  // Opening-player-intro lighting sequence. The arena strobes fade into normal broadcast lighting.
-  if (game.introTimer > 0) {
-    game.introTimer = Math.max(0, game.introTimer - dt);
-    const elapsed = 5.5 - game.introTimer;
-    if (engine.entranceLights) engine.entranceLights.forEach((light, i) => {
-      const pulse = Math.max(0, Math.sin(elapsed * 8.5 + i * 1.55));
-      light.intensity = game.introTimer > 1.1 ? pulse * 3.2 : game.introTimer * 0.6;
-      light.color.setHSL((elapsed * 0.11 + i * 0.23) % 1, 0.9, 0.58);
-      light.target.position.x = Math.sin(elapsed * 0.8 + i) * 8;
-      light.target.position.z = Math.cos(elapsed * 0.7 + i) * 4;
-    });
-    if (engine.iceWash) engine.iceWash.intensity = Math.max(0, Math.sin(elapsed * 5)) * 0.65;
-  } else if (engine.entranceLights) {
-    engine.entranceLights.forEach(light => { light.intensity = 0; });
-    if (engine.iceWash) engine.iceWash.intensity = 0;
-  }
   const puckPos = game.puck.position;
   const car = game.carrier;
 
@@ -1367,22 +1322,6 @@ function updateGame(dt) {
   if (game && game.remoteView) { netAnimate(dt); return; }
   if (!game || game.over || game.paused) return;
   const mult = diffMult();
-  // Opening-player-intro lighting sequence. The arena strobes fade into normal broadcast lighting.
-  if (game.introTimer > 0) {
-    game.introTimer = Math.max(0, game.introTimer - dt);
-    const elapsed = 5.5 - game.introTimer;
-    if (engine.entranceLights) engine.entranceLights.forEach((light, i) => {
-      const pulse = Math.max(0, Math.sin(elapsed * 8.5 + i * 1.55));
-      light.intensity = game.introTimer > 1.1 ? pulse * 3.2 : game.introTimer * 0.6;
-      light.color.setHSL((elapsed * 0.11 + i * 0.23) % 1, 0.9, 0.58);
-      light.target.position.x = Math.sin(elapsed * 0.8 + i) * 8;
-      light.target.position.z = Math.cos(elapsed * 0.7 + i) * 4;
-    });
-    if (engine.iceWash) engine.iceWash.intensity = Math.max(0, Math.sin(elapsed * 5)) * 0.65;
-  } else if (engine.entranceLights) {
-    engine.entranceLights.forEach(light => { light.intensity = 0; });
-    if (engine.iceWash) engine.iceWash.intensity = 0;
-  }
 
   if (game.pregame) { updatePregame(dt); return; }
 
@@ -1469,7 +1408,7 @@ function updateGame(dt) {
     const fo = game.fo || armFaceoff();
     if (!fo.dropped) {
       fo.wait -= dt;
-      if (fo.wait <= 0) { fo.dropped = true; fo.t = 0; game.puck.position.y = 0.05; playSfx('pass'); }
+      if (fo.wait <= 0) { stopArenaMusic(); fo.dropped = true; fo.t = 0; game.puck.position.y = 0.05; playSfx('pass'); }
       else game.puck.position.y = 0.05 + Math.min(1.1, fo.wait * 1.6);
     } else {
       fo.t += dt;
@@ -1643,14 +1582,14 @@ function updateGame(dt) {
     }
   }
 
-  // Human Skating (Chase Cam Aligned)
+  // Align the left stick with the current rink view.
   const h = game.human;
   const hu = h.userData;
   if (hu.downTimer <= 0 && !game.autopilot) {
     const rawX = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) + joyVec.x;
     const rawZ = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0) + joyVec.z;
-    const ix = state.cam === 'chase' ? -rawZ : rawX;
-    const iz = state.cam === 'chase' ? rawX : rawZ;
+    const ix = (state.cam === 'chase' || state.cam === 'endzone') ? -rawZ : rawX;
+    const iz = (state.cam === 'chase' || state.cam === 'endzone') ? rawX : rawZ;
     const hustle = keys.shift && hu.stamina > 5;
     const len = Math.min(1, Math.hypot(ix, iz));
     hu.back = !!keys.c;
@@ -2006,9 +1945,15 @@ function updateCamera(dt) {
     engine.camera.lookAt(m.x, 1.2, m.z);
     return;
   }
-  let tgt = new THREE.Vector3(px * 0.45, 0, pz * 0.35);
+  let tgt = new THREE.Vector3(px * (state.cam === 'broadcast' ? .65 : .45), 0, pz * .44);
   let desired;
-  if (state.cam === 'chase' && game.human) {
+  if (state.cam === 'endzone') {
+    // Lead the puck while keeping both goal lines in frame on rushes.
+    const x = clamp(px * .83 + 1, -13.8, 13.8);
+    const z = pz * (engine.camera.aspect < 1 ? .84 : .27);
+    tgt.set(x, 0, z);
+    desired = new THREE.Vector3(x - 11.7, 15.8, z);
+  } else if (state.cam === 'chase' && game.human) {
     const h = game.human;
     desired = new THREE.Vector3(h.position.x - 10.2, 7.2, h.position.z * 0.75);
     tgt = new THREE.Vector3(Math.min(17.5, h.position.x + 6.5), 0.4, pz * 0.45);
@@ -2017,7 +1962,7 @@ function updateCamera(dt) {
   } else if (state.cam === 'action') {
     desired = new THREE.Vector3(px * 0.55, 11.0, 18.0 + pz * 0.25);
   } else {
-    desired = new THREE.Vector3(px * 0.48, 18.0, 24.0 + pz * 0.2);
+    desired = new THREE.Vector3(px * .61, 15.2, 17.8 + pz * .34);
   }
 
   engine.camera.position.lerp(desired, Math.min(1, dt * 5.5));
@@ -2076,13 +2021,19 @@ function updateBug() {
   }
 }
 
+function keyboardSideAim() {
+  if (state.cam === 'endzone' || state.cam === 'chase') {
+    return (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0);
+  }
+  return (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
+}
 function updateAim() {
   const al = game.aimLine, am = game.aimMark, p = game.human;
   if (!al) return;
   const show = p && game.carrier === p && !game.fight && !game.over && !game.paused && p.userData.side === 0;
   al.visible = am.visible = !!show;
   if (!show) return;
-  const target = game.aimHasPointer ? game.aimPoint : new THREE.Vector3(17.0, 0.08, p.position.z + ((keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0)) * 5.5);
+  const target = game.aimHasPointer ? game.aimPoint : new THREE.Vector3(17.0, 0.08, p.position.z + keyboardSideAim() * 5.5);
   const pos = al.geometry.attributes.position;
   pos.setXYZ(0, p.position.x, 0.3, p.position.z); pos.setXYZ(1, target.x, 0.18, target.z); pos.needsUpdate = true;
   const c = game.charging ? new THREE.Color().setHSL(0.33 - 0.33 * game.shotCharge, 1, 0.5) : new THREE.Color('#39ff14');
@@ -2118,10 +2069,7 @@ function loop(now) {
     updateBug();
     updatePlayerHud();
     updateAim();
-    if (state.reduceFlash && engine.entranceLights) {
-      engine.entranceLights.forEach(l => { l.intensity = Math.min(l.intensity, 0.7); });
-      if (engine.iceWash) engine.iceWash.intensity = 0;
-    }
+    updateBowl(engine, game, TM[state.home], state.reduceFlash);
     game._f = (game._f || 0) + 1;
     if (game._f % 8 === 0) flushIce();
     setCrowdLevel(0.03 + game.crowdExcite * 0.12);
@@ -2129,7 +2077,7 @@ function loop(now) {
     if (engine.crowdPoints && engine.crowdBaseY) {
       if (game.crowdExcite > 0) game.crowdExcite = Math.max(0, game.crowdExcite - dt * 0.6);
       const pos = engine.crowdPoints.geometry.attributes.position;
-      const amp = 0.05 + game.crowdExcite * 0.35;
+      const amp = state.reduceFlash ? 0 : .035 + game.crowdExcite * .15;
       const spd = 4 + game.crowdExcite * 10;
       const nowS = performance.now() / 1000;
       for (let i = 0; i < engine.crowdBaseY.length; i++) {

@@ -11,6 +11,27 @@
   <link rel="stylesheet" href="css/shell.css">
   <link rel="stylesheet" href="css/game.css">
   <link rel="stylesheet" href="css/game-skin.css">
+  <link rel="stylesheet" href="css/arena.css?v=ice2">
+  <script type="importmap">
+    { "imports": {
+      "./js/screens/home.js": "./js/screens/home.js?v=ice2",
+      "./js/screens/setup.js": "./js/screens/setup.js?v=ice2",
+      "./js/screens/extras.js": "./js/screens/extras.js?v=ice2",
+      "./js/online.js": "./js/online.js?v=ice2",
+      "./js/highlights.js": "./js/highlights.js?v=ice2",
+      "./js/store.js": "./js/store.js?v=ice2",
+      "./js/app.js": "./js/app.js?v=ice2",
+      "./js/screens/shop.js": "./js/screens/shop.js?v=ice2",
+      "./js/screens/settings.js": "./js/screens/settings.js?v=ice2",
+      "./js/engine3d.js": "./js/engine3d.js?v=ice2",
+      "./js/gameplay.js": "./js/gameplay.js?v=ice2",
+      "./js/stage.js": "./js/stage.js?v=ice2",
+      "./js/audio.js": "./js/audio.js?v=ice2",
+      "./js/arena-dj.js": "./js/arena-dj.js?v=ice2",
+      "./js/menuaudio.js": "./js/menuaudio.js?v=ice2",
+      "./js/main.js": "./js/main.js?v=ice2"
+    } }
+  </script>
   <script src="vendor/three.r128.min.js"></script>
 </head>
 <body data-screen="boot" data-input="kb">
@@ -32,6 +53,7 @@
           <span class="pc-av" id="pcAv"></span>
           <span class="pc-txt"><b id="pcTag">ROOKIE_27</b><small><span id="pcLv">LV 1</span> · <span id="pcRec">0-0-0</span></small><i class="pc-xp"><i id="pcXp"></i></i></span>
         </button>
+        <button id="musicBtn" class="shop-btn" aria-label="Arena music"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg><span>Music</span></button>
         <button id="shopBtn" class="shop-btn" aria-label="Merch store"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Zm3 0a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Shop</span></button>
         <span id="clock" class="clock"></span>
       </div>
@@ -102,6 +124,6 @@
   </div>
   <noscript><div style="position:fixed;inset:0;display:grid;place-items:center;color:#fff;font:600 18px system-ui">CHEL 27 needs JavaScript enabled.</div></noscript>
 
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/main.js?v=ice2"></script>
 </body>
 </html>

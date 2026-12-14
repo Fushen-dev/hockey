@@ -32,7 +32,7 @@ export function gameplayRows() {
 }
 export function presentationRows() {
   return [
-    optRow({ key: 'cam', label: 'Camera', options: [['broadcast', 'Broadcast'], ['chase', 'Chase'], ['overhead', 'Overhead'], ['action', 'Low action']], get: () => state.cam, set: v => (state.cam = v), desc: 'Broadcast follows play from the stands; Chase sits behind your skater. Change it in-game with the Cam button.' }),
+    optRow({ key: 'cam', label: 'Camera', options: [['broadcast', 'Broadcast'], ['endzone', 'End zone'], ['chase', 'Chase'], ['overhead', 'Overhead'], ['action', 'Low action']], get: () => state.cam, set: v => (state.cam = v), desc: 'End zone looks up the ice. Press up to skate toward the far goal. Use Cam to switch views during play.' }),
     optRow({ key: 'shake', label: 'Camera shake', options: ONOFF, get: () => state.camShake, set: v => (state.camShake = v), desc: 'Screen shake on big hits and goals.' }),
     optRow({ key: 'comm', label: 'Play-by-play voice', options: ONOFF, get: () => state.commOn, set: v => (state.commOn = v), desc: 'Spoken commentary uses your browser’s built-in speech voice. Text commentary always shows.' }),
     optRow({ key: 'flash', label: 'Reduce flashing', options: ONOFF, get: () => state.reduceFlash, set: v => (state.reduceFlash = v), desc: 'Tones down goal-light strobes and arena flashes.' })

@@ -73,7 +73,9 @@ function startLoop() {
     if (role === 'host') send({ t: 'relay', d: { k: 'snap', s: netSnapshot() } });
     else {
       const x = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0), z = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
-      send({ t: 'relay', d: { k: 'in', x: x + (padVec.x || 0), z: z + (padVec.z || 0), sh: !!keys.shift, c: !!keys.c, b: !!keys.b, l: !!keys.alt } });
+      const upIce = state.cam === 'endzone' || state.cam === 'chase';
+      const dx = x + (padVec.x || 0), dz = z + (padVec.z || 0);
+      send({ t: 'relay', d: { k: 'in', x: upIce ? -dz : dx, z: upIce ? dx : dz, sh: !!keys.shift, c: !!keys.c, b: !!keys.b, l: !!keys.alt } });
     }
   }, 33);
 }

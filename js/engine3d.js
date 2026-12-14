@@ -1,3 +1,4 @@
+import { lightIce, buildBowl, audienceMaterial } from './arena-show.js';
 import { fitSkater } from './skater.js';
 import skateData from '../assets/skate.js';
 
@@ -62,8 +63,10 @@ export function initEngine() {
   mainLight.shadow.mapSize.set(2048, 2048);
   mainLight.shadow.camera.left = -24;
   mainLight.shadow.camera.right = 24;
-  mainLight.shadow.camera.top = 14;
-  mainLight.shadow.camera.bottom = -14;
+  mainLight.shadow.camera.top = 21;
+  mainLight.shadow.camera.bottom = -21;
+  mainLight.shadow.bias = -0.00012;
+  mainLight.shadow.normalBias = 0.024;
   engine.scene.add(mainLight);
   engine.mainLight = mainLight;
 
@@ -98,8 +101,9 @@ export function initEngine() {
   engine.iceCtx = iceCan.getContext('2d');
   engine.iceTex = new THREE.CanvasTexture(iceCan);
   engine.iceTex.anisotropy = engine.renderer.capabilities.getMaxAnisotropy();
-  const ice = new THREE.Mesh(new THREE.PlaneGeometry(39.6, 19.8), new THREE.MeshStandardMaterial({ map: engine.iceTex, roughness: 0.14, metalness: 0.1 }));
+  const ice = new THREE.Mesh(new THREE.PlaneGeometry(39.6, 19.8), new THREE.MeshStandardMaterial({ map: engine.iceTex, roughness: 0.34, metalness: 0.035 }));
   ice.rotation.x = -Math.PI / 2; ice.position.y = 0.002; ice.receiveShadow = true;
+  engine.house = lightIce(ice.material);
   engine.scene.add(ice);
   addBox(engine.scene, 40.2, 0.2, 20.4, mat('#9fc3d6', 0.5), 0, -0.11, 0, false);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 120), mat('#070d1a', 0.95));
@@ -126,7 +130,8 @@ export function initEngine() {
   const glassMat = new THREE.MeshPhysicalMaterial({
     color: 0xcceeff,
     transparent: true,
-    opacity: 0.18,
+    opacity: 0.095,
+    depthWrite: false,
     roughness: 0.1
   });
 
@@ -180,15 +185,15 @@ export function initEngine() {
   const seatMat = engine.seatMat = mat('#16264a', 0.9);
   const cPos = [], cBaseY = [], cRoll = [];
   const ROWS = 11;
-  const addPeople = (x, y, z) => { if (Math.random() < 0.88) { cPos.push(x, y, z); cBaseY.push(y); cRoll.push(Math.random()); } };
+  const addPeople = (x, y, z) => { if (Math.random() < 0.96) { cPos.push(x, y, z); cBaseY.push(y); cRoll.push(Math.random()); } };
   for (const sg of [-1, 1]) {
     for (let r = 0; r < ROWS; r++) {
       const top = 0.9 + r * 0.62, h = top + 0.3;
       const zz = sg * (11.0 + r * 0.95), xx = sg * (21.4 + r * 0.95);
       addBox(engine.scene, 56, h, 0.95, seatMat, 0, top - h / 2, zz, false);
       addBox(engine.scene, 0.95, h, 22, seatMat, xx, top - h / 2, 0, false);
-      for (let x = -26; x <= 26; x += 0.62) addPeople(x, top + 0.5, zz);
-      for (let z = -10.4; z <= 10.4; z += 0.62) addPeople(xx, top + 0.5, z);
+      for (let x = -26; x <= 26; x += 0.54) addPeople(x, top + 0.41 + Math.random() * 0.14, zz);
+      for (let z = -10.4; z <= 10.4; z += 0.54) addPeople(xx, top + 0.41 + Math.random() * 0.14, z);
     }
     addBox(engine.scene, 60, 14, 0.5, seatMat, 0, 5, sg * 23.5, false);
     addBox(engine.scene, 0.5, 14, 50, seatMat, sg * 33, 5, 0, false);
@@ -198,12 +203,13 @@ export function initEngine() {
   crowdGeo.setAttribute('color', new THREE.Float32BufferAttribute(new Array(cPos.length).fill(1), 3));
   engine.crowdBaseY = cBaseY;
   engine.crowdRoll = cRoll;
-  engine.crowdPoints = new THREE.Points(crowdGeo, new THREE.PointsMaterial({ size: 0.5, vertexColors: true }));
+  engine.crowdPoints = new THREE.Points(crowdGeo, audienceMaterial());
   engine.scene.add(engine.crowdPoints);
   recolorCrowd('#FF4C00', '#C8102E');
 
   // Center-Ice Overhead Jumbotron
-  const jumbo = new THREE.Group();
+  buildBowl(engine);
+  const jumbo = engine.jumbo = new THREE.Group();
   jumbo.position.set(0, 9.6, 0);
   engine.scene.add(jumbo);
   addBox(jumbo, 5.2, 2.2, 5.2, mat('#0b1324', 0.4, 0.5), 0, 0, 0, false);
@@ -514,7 +520,7 @@ export function recolorCrowd(hc, ac) {
 export function paintIce(home) {
   if (!engine || !engine.iceCtx) return;
   const c = engine.iceCtx, S = 2048 / 39.6, X = x => (x + 19.8) * S, Z = z => (z + 9.9) * S;
-  c.fillStyle = '#e8f4fa'; c.fillRect(0, 0, 2048, 1024);
+  c.fillStyle = '#ebf1f4'; c.fillRect(0, 0, 2048, 1024);
   c.globalAlpha = 0.16;
   for (let i = 0; i < 700; i++) {
     c.strokeStyle = i % 2 ? '#ffffff' : '#a9cfe2'; c.lineWidth = 1 + Math.random();
@@ -537,7 +543,23 @@ export function paintIce(home) {
   ring(0, 0, 2.3, blue, 0.1); dot(0, 0, 0.34, blue);
   c.textAlign = 'center'; c.font = 'italic 800 140px Saira Condensed, Barlow Condensed, Impact, sans-serif';
   c.globalAlpha = 0.85; c.fillStyle = home ? home.c : blue; c.fillText(home ? home.a : 'CHEL', X(0), Z(0) + 48); c.globalAlpha = 1;
-  for (const fx of [-13.5, 13.5]) for (const fz of [-5.2, 5.2]) { ring(fx, fz, 1.9, red, 0.1); dot(fx, fz, 0.22, red); }
+  for (const fx of [-13.5, 13.5]) for (const fz of [-5.2, 5.2]) {
+    ring(fx, fz, 2.34, red, .066); dot(fx, fz, .2, red);
+    c.strokeStyle=red; c.lineWidth=.045*S;
+    for (const x of [-1,1]) for(const z of [-1,1]) {
+      c.beginPath();
+      c.moveTo(X(fx+.78*x),Z(fz+.25*z));
+      c.lineTo(X(fx+.4*x),Z(fz+.25*z)); c.lineTo(X(fx+.4*x),Z(fz+.68*z));
+      c.moveTo(X(fx+.42*x),Z(fz+2.3*z)); c.lineTo(X(fx+.42*x),Z(fz+2.63*z));
+      c.stroke();
+    }
+  }
+  for (const side of [-1,1]) {
+    c.strokeStyle=red; c.lineWidth=.054*S;
+    for (const z of [-1,1]) {
+      c.beginPath(); c.moveTo(X(17.4*side),Z(2.32*z)); c.lineTo(X(19.8*side),Z(3.38*z)); c.stroke();
+    }
+  }
   for (const fx of [-5.5, 5.5]) for (const fz of [-4.5, 4.5]) dot(fx, fz, 0.22, red);
   engine.iceTex.needsUpdate = true;
 }
@@ -569,7 +591,7 @@ export function applyArena(arena, homeTeam) {
   engine.arenaDecor = new THREE.Group();
   style.build(engine.arenaDecor, arena, homeTeam);
   engine.scene.add(engine.arenaDecor);
-  if (engine.seatMat) engine.seatMat.color.set(arena.seats || style.seats);
+  if (engine.seatMat) engine.seatMat.color.set(arena.seats || style.seats).multiplyScalar(.32);
   engine.scene.background.set(arena.sky);
   engine.scene.fog.color.set(arena.sky);
   if (engine.kickMat) engine.kickMat.color.set(arena.kick);

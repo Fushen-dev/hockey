@@ -11,7 +11,7 @@ let store = null, loading = null;
 
 export function loadStore() {
   if (store) return Promise.resolve(store);
-  if (!loading) loading = fetch('merch/merch.json', { cache: 'no-cache' })
+  if (!loading) loading = fetch('merch/merch.json?v=ice2', { cache: 'no-cache' })
     .then(r => (r.ok ? r.json() : FALLBACK))
     .catch(() => FALLBACK)
     .then(d => (store = { ...FALLBACK, ...d, products: (d.products || []).filter(p => p && p.id && p.name) }));
@@ -47,11 +47,12 @@ register('shop', {
   render(el) {
     stageShop();
     const grid = h('div', { class: 'shop-grid' }, h('div', { class: 'empty' }, 'Loading products…'));
-    el.append(h('div', { class: 'shop' },
-      h('div', { class: 'shop-head', 'data-a': '' }, h('h1', { class: 'h-xl' }, 'Merch'), h('p', { class: 'lede' }, 'Stickers, 3D prints and wooden coasters, made to order.')),
+    el.append(h('div', { class: 'shop scroll' },
+      h('div', { class: 'shop-head', 'data-a': '' }, h('h1', { class: 'h-xl' }, 'Merch'), h('p', { class: 'lede' }, 'Game day collection  ·  USD')),
       grid));
     loadStore().then(st => {
       grid.innerHTML = '';
+      if (!grid.isConnected || el.classList.contains('out')) return;
       if (!st.products.length) { grid.append(h('div', { class: 'empty' }, 'No products yet. Add them in merch/merch.json.')); return; }
       st.products.forEach(p => {
         const live = !!linkFor(p, firstOpts(p)) || (p.checkoutUrl && typeof p.checkoutUrl === 'object');
@@ -63,6 +64,12 @@ register('shop', {
             h('div', { class: 'shop-row' }, h('span', { class: 'shop-price' }, `${Object.keys(p.optionPrices || {}).length ? 'From ' : ''}${money(p.price, st)}`),
               h('em', { class: 'tag ' + (live ? 'live' : 'road') }, live ? 'In stock' : 'Opening soon')))));
       });
+      if (st.showcase) {
+        const { image, alt, caption } = st.showcase;
+        grid.parentElement.append(h('figure', { class: 'shop-feature' },
+          h('div', { class: 'feature-img' }, imgEl(image, alt)),
+          h('figcaption', {}, h('b', {}, 'On game day'), h('span', {}, caption))));
+      }
       const f = grid.querySelector('.f'); if (f) setFocus(f, true);
     });
   }
@@ -71,10 +78,11 @@ register('shop', {
 // ---------------- PRODUCT ----------------
 register('product', {
   title: 'Product', kicker: 'Merch Store',
-  hints: [['NAV', 'Navigate'], ['LR', 'Change option'], ['A', 'Select'], ['Y', 'Buy now'], ['B', 'Back']],
+  hints: [['NAV', 'Navigate'], ['LR', 'Change option'], ['A', 'Select'], ['Y', 'Review'], ['B', 'Back']],
   render(el, p0) {
     stageShop();
     loadStore().then(st => {
+      if (!el.isConnected || el.classList.contains('out')) return;
       const p = st.products.find(x => x.id === p0.id);
       if (!p) { el.append(h('div', { class: 'empty' }, 'Product not found.')); return; }
       document.querySelector('#crumb b').textContent = p.name;
@@ -84,9 +92,11 @@ register('product', {
       const main = h('div', { class: 'pd-main' });
       const thumbs = h('div', { class: 'pd-thumbs' });
       const paintImg = () => {
-        main.innerHTML = ''; main.append(imgEl(imgs[imgIdx], p.name));
+        const demo = imgs[imgIdx] === st.showcase?.image;
+        main.replaceChildren(imgEl(imgs[imgIdx], demo ? st.showcase.alt : p.name));
+        if (demo) main.append(h('span', { class: 'demo-caption' }, st.showcase.caption));
         thumbs.innerHTML = '';
-        if (imgs.length > 1) imgs.forEach((src, i) => thumbs.append(h('button', { class: 'f pd-thumb' + (i === imgIdx ? ' on' : ''), 'data-key': 'img' + i, onclick: () => { imgIdx = i; paintImg(); } }, imgEl(src, `${p.name} photo ${i + 1}`))));
+        if (imgs.length > 1) imgs.forEach((src, i) => thumbs.append(h('button', { class: 'f pd-thumb' + (i === imgIdx ? ' on' : ''), 'data-key': 'img' + i, onclick: () => { imgIdx = i; paintImg(); setFocus(thumbs.children[i], true); } }, imgEl(src, `${p.name} photo ${i + 1}`))));
       };
       const priceEl = h('div', { class: 'pd-price' });
       const paintPrice = () => { priceEl.textContent = money(unitPrice(p, sel) * qty, st); };
@@ -110,7 +120,7 @@ register('product', {
           h('p', { class: 'lede', 'data-a': '' }, p.description || ''),
           (p.details || []).length ? h('ul', { class: 'pd-details', 'data-a': '' }, p.details.map(d => h('li', {}, d))) : null,
           h('div', { class: 'pd-opts', 'data-a': '' }, ...optRows, qtyRow),
-          h('div', { class: 'pd-actions', 'data-a': '' }, btn('Buy now', buy, 'primary', { key: 'buy', 'data-autofocus': '' })),
+          h('div', { class: 'pd-actions', 'data-a': '' }, btn(linkFor(p, sel) ? 'Buy now' : 'Review price', buy, 'primary', { key: 'buy', 'data-autofocus': '' })),
           st.shippingNote ? h('small', { class: 'pd-note', 'data-a': '' }, st.shippingNote) : null)));
       paintImg(); paintOpts();
       ctx.onAction = k => { if (k === 'Y') buy(); };

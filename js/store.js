@@ -51,7 +51,7 @@ export function persist() {
 }
 
 export function resetSave() {
-  try { localStorage.removeItem(KEY); } catch (e) {}
+  try { localStorage.removeItem(KEY); indexedDB.deleteDatabase('chel27-arena-dj'); } catch (e) {}
   location.reload();
 }
 

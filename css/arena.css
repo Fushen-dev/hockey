@@ -1,0 +1,69 @@
+/* Photo framing stays in the layout, so the same file serves every gallery. */
+.shop { overflow:auto; padding:5px 3px; }
+.shop-grid { grid-template-columns:repeat(3,minmax(0,1fr)); min-height:16rem; }
+.shop-card { min-width:0; }
+.shop-img,.feature-img,.pd-main,.pd-thumb,.co-thumb { position:relative; container-type:size; overflow:hidden; }
+.shop-img { width:100%; min-height:7rem; }
+.shop-info { width:100%; padding:.8rem 1rem; }
+.shop-info b { font-size:clamp(16px,1.55vw,28px); }
+.shop-info small { font-size:.69rem; }
+.shop-info .tag { height:auto; padding:.45rem;  white-space:nowrap; font-size:.65rem; }
+.shop .shop-card.focus .shop-img img { transform:scale(1.035); }
+.shop-img img,.pd-main img,.feature-img img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.pd-main img[src$=".svg"] { object-fit:contain; }
+:is(.shop-img,.pd-main,.pd-thumb,.co-thumb,.feature-img) img[src$=".jpg"] {
+  --frame:min(236cqw,380cqh);
+  position:absolute; inset:50% auto auto 50%; translate:-48% -55%;
+  width:max(110cqw,150cqh,var(--frame)); height:auto; max-width:none;
+}
+:is(.shop-img,.pd-main,.pd-thumb,.co-thumb) img[src$="decal.jpg"] { --frame:min(344cqw,420cqh); translate:-50% -56%; }
+:is(.feature-img,.pd-main,.pd-thumb) img[src$="game-day.jpg"] { --frame:min(185cqw,263cqh); translate:-46% -46%; }
+.shop-feature { display:flex; align-items:stretch; min-height:clamp(105px,19vh,235px); margin:0; background:linear-gradient(105deg,#16293f,#081121ef); border:1px solid var(--line); }
+.feature-img { width:32%; flex-shrink:0; }
+.shop-feature figcaption { display:grid; align-content:center; gap:.45rem; padding:1rem 2rem; font:500 1rem/1.35 var(--body); color:#d1dfe9; }
+.shop-feature b { color:white; text-transform:uppercase; font:italic 900 1.8rem/1 var(--disp); }
+.demo-caption { position:absolute; inset:auto 0 0; background:#050c19e8; color:white; padding:.8rem 1.1rem; line-height:1.4; }
+@media(max-width:850px) {
+  .shop-grid { grid-template-columns:1fr; min-height:68rem; }
+  .shop-feature { flex-direction:column; flex:none; }
+  .feature-img { width:100%; height:13rem; }
+  .shop-feature figcaption { padding:1rem; }
+  .pd-gallery, .pd-side { flex:none; min-height:auto; overflow:visible; }
+  .pd-main { min-height:45vh; }
+}
+@media(max-width:510px) {
+  .shop-grid { grid-template-columns:1fr; min-height:60rem; }
+  .shop-head { gap:.4rem; }
+}
+
+#musicBtn { color:#eaf6ff; background:#132439; }
+#musicBtn:hover, body[data-screen="music"] #musicBtn { color:#09101d; background:#84e3ff; }
+#gameWrap:has(#pgCard.on) :is(#playerHud,#lower,#gameStatus,#bug) { visibility:hidden; }
+.music-layout { display:grid; grid-template-columns:1fr 1fr; gap:4vw; height:100%; align-items:center; }
+.music-layout h1 { margin:0 0 1.3rem; }
+.music-list,.music-deck { display:grid; gap:.72rem; }
+.music-list { margin-top:.9rem; }
+.music-row { text-align:left; background:#091527ee; border:1px solid var(--line); padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; gap:.7rem; }
+.music-row b,.music-deck h2 { display:block; text-transform:uppercase; font:italic 900 1.68rem/1.15 var(--disp); }
+.music-row small { display:block; margin-top:.23rem; color:#b9cde0; }
+.music-row[aria-current] { box-shadow: inset 5px 0 var(--gold); }
+.music-row.focus { background:#13456b; border-color:var(--acc); }
+.music-deck { padding:clamp(14px,2.3vw,44px); background:linear-gradient(125deg,#122840f5,#080f1bf5); }
+.music-deck h2 { margin:0; font-size:2.6rem; }
+.music-deck p { font-size:1.05rem; line-height:1.55; color:#e0ebf4; margin:0; }
+.music-deck .music-note { font-size:.92rem; color:#b7c9dc; }
+.music-deck iframe { display:block; border:0; border-radius:12px; }
+.music-deck a { text-decoration:none; }
+.cue-buttons { display:flex; gap:.4rem; flex-wrap:wrap; margin:.6rem 0; }
+.cue-buttons .btn { padding:.7rem; font-size:1rem; flex:1; }
+.dj-picker { grid-template-columns:minmax(0,1fr) auto; align-items:center; }
+.dj-picker span { grid-column:1/-1; }
+.dj-reset { color:white; background:#183550; border:1px solid #52728b; padding:.4rem .7rem; }
+.dj-reset.focus { outline:2px solid var(--acc); }
+@media(max-width:1050px) { #musicBtn span { display:none; } }
+@media(max-width:760px) {
+ .music-layout { grid-template-columns:minmax(0,1fr); align-items:start; }
+ .music-row { padding:.75rem; }
+ .music-deck { min-width:0; }
+ #musicBtn { padding:0 .5rem; }
+}

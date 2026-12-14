@@ -1,3 +1,4 @@
+import { houseLights, updateBowl } from './arena-show.js';
 // Highlight library (Phase 4): goals, glove saves and big hits are captured automatically during games,
 // stored in IndexedDB on this device, and replayed in the 3D engine with switchable cameras and speed.
 import { TM, state, customPro, ARENAS } from './data.js';
@@ -40,6 +41,8 @@ export function playHighlight(h, onExit) {
   if (!eng) return false;
   for (const o of [...engine.scene.children]) if (o.userData.gameObject) { releasePlayer(o); engine.scene.remove(o); }
   const H = TM[h.home] || TM[state.home], A = TM[h.away] || TM[state.away];
+  houseLights(engine, null, state, H, A);
+  engine.drawRibbon(H);
   recolorCrowd(H.c, A.c); paintIce(H, A); applyArena(ARENAS[H.arena] || ARENAS.citadel, H);
   const actors = h.players.map(p => {
     const team = p.side === 0 ? H : A;
@@ -127,6 +130,7 @@ function tick(now) {
   cam.position.lerp(pos, Math.min(1, dt * 5));
   cam.lookAt(look);
   if (Math.floor(V.idx) % 6 === 0) { const bar = V.hud.querySelector('.hl-prog i'); if (bar) bar.style.width = `${(V.idx / Math.max(1, n - 1)) * 100}%`; }
+  updateBowl(engine, { players: V.actors, refs: [] }, TM[V.h.home] || TM[state.home]);
   engine.renderer.render(engine.scene, cam);
 }
 

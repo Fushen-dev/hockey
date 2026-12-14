@@ -1,3 +1,4 @@
+import './screens/music.js';
 import { loadSkater } from './skater.js';
 import { TM, state } from './data.js';
 import { load, save, level, persist } from './store.js';
@@ -47,6 +48,7 @@ export function refreshChrome() {
   $('tickerRun').innerHTML = lines.join('') + lines.join('');
 }
 window.addEventListener('chel:refresh', refreshChrome);
+$('musicBtn').onclick = () => { if (!document.body.classList.contains('in-game') && document.body.dataset.screen !== 'music') go('music'); };
 $('shopBtn').onclick = () => { if (document.body.classList.contains('in-game')) return; uiSound('select'); go('shop'); };
 $('profileChip').onclick = () => { uiSound('select'); go('settings', { cat: 5 }); };
 const clock = () => { $('clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
@@ -73,9 +75,10 @@ window.addEventListener('chel:settings', applySettings);
 })();
 
 // ---------- in-game buttons & touch controls ----------
-const CAMS = [['broadcast', 'Broadcast'], ['chase', 'Chase'], ['overhead', 'Overhead'], ['action', 'Action']];
+const CAMS = [['broadcast', 'Broadcast'], ['endzone', 'End zone'], ['chase', 'Chase'], ['overhead', 'Overhead'], ['action', 'Action']];
 const camLabel = () => { $('btnCamCycle').textContent = 'Cam: ' + (CAMS.find(c => c[0] === state.cam) || CAMS[0])[1]; };
 camLabel();
+new MutationObserver(camLabel).observe(document.body, {attributes:true,attributeFilter:['class']});
 $('btnCamCycle').onclick = () => { const i = (CAMS.findIndex(c => c[0] === state.cam) + 1) % CAMS.length; state.cam = CAMS[i][0]; camLabel(); persist(); };
 $('btnPause').onclick = () => togglePause();
 $('btnKeys').onclick = () => {

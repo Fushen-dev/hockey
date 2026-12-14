@@ -74,7 +74,7 @@ register('settings', {
         optRow({ key: 'mute', label: 'Game audio', options: [[false, 'On'], [true, 'Muted']], get: () => state.muted, set: v => (state.muted = v), onChange: fire }),
         optRow({ key: 'comm2', label: 'Play-by-play voice', options: [[true, 'On'], [false, 'Off']], get: () => state.commOn, set: v => (state.commOn = v), onChange: fire, desc: 'Uses your browser’s speech synthesis voice.' })
       ];
-      if (name === 'Audio') rows.push(h('div', { class: 'opt-group' }, 'Arena DJ · local recordings (this session)'), trackPicker('entrance', 'Entrance'), trackPicker('goal', 'Goal song'), trackPicker('stoppage', 'Stoppage'));
+      if (name === 'Audio') rows.push(h('div', { class: 'opt-group' }, 'Arena DJ · files saved in this browser'), trackPicker('entrance', 'Entrance'), trackPicker('goal', 'Goal song'), trackPicker('stoppage', 'Stoppage'));
       if (name === 'Controls') rows = [
         h('div', { class: 'opt-group' }, 'Keyboard · gameplay'), ...ACTIONS.map(([a, l]) => bindRow(a, l)),
         h('div', { style: { padding: '1rem 1.1rem', display: 'flex', gap: '.6rem' } }, btn('Restore defaults', () => { save.bindings = { ...DEFAULT_BINDINGS }; persist(); toast('Controls reset'); rerender(); }, '', { key: 'rbind' })),
@@ -95,7 +95,11 @@ register('settings', {
           btn('Reset all saved data', () => dialog('Reset everything?', 'This permanently deletes your stats, records, created player, team edits, tournament and settings on this browser. It cannot be undone.', [['Delete everything', () => resetSave()], ['Cancel']]), '', { key: 'reset' }))
       ];
       rows.forEach(r => list.append(r));
-      side.append(h('div', { class: 'panel sum-card', 'data-a': '' }, h('div', { class: 'kicker' }, 'Saved automatically'), h('p', { class: 'lede', style: { marginTop: '.6rem' } }, 'Every option is stored in this browser and used the next time you play. Nothing leaves your device.')));
+      if (name === 'Audio') side.append(h('div', {class:'panel sum-card'},
+        h('div',{class:'kicker'},'Arena music'),
+        h('p',{class:'lede',style:{margin:'.9rem 0'}},'Preview your rink cues or play the NHL 26 soundtrack and arena favorites on Spotify.'),
+        btn('Open music',()=>go('music'),'primary',{key:'music-room'})));
+      else side.append(h('div', { class: 'panel sum-card', 'data-a': '' }, h('div', { class: 'kicker' }, 'Saved automatically'), h('p', { class: 'lede', style: { marginTop: '.6rem' } }, 'Every option is stored in this browser and used the next time you play. Nothing leaves your device.')));
       const f = list.querySelector('.f'); if (f) setFocus(f, true);
       showDesc();
     };

@@ -43,7 +43,7 @@ export const TABS = [
     { id: 'arena', t: 'Arena Creator', k: 'Your barn', d: 'Build your own arena: architecture style, seats, boards trim, lighting and name. Pick it in Team Select.', to: 'arenaedit', art: 'arena' }
   ] },
   { id: 'extras', label: 'Extras', tiles: [
-    { id: 'merch', t: 'Merch Store', k: 'Stickers · 3D prints · Coasters', d: 'Official Chel 27 merch, made to order: die-cut stickers, 3D-printed crests and laser-engraved wooden coasters.', to: 'shop', big: true, art: 'merch' },
+    { id: 'merch', t: 'Merch Store', k: 'Coasters · Decals · 3D prints', d: 'Explore the engraved wood coaster, black CHEL decal and 3D crest display.', to: 'shop', big: true, art: 'merch' },
     { id: 'stats', t: 'Statistics', k: 'Your numbers', d: 'Every game you finish is recorded: record, goals, shots, hits and a game log.', to: 'stats', art: 'stats' },
     { id: 'records', t: 'Records', k: 'Best performances', d: 'Biggest win, most goals, most shots, longest streak.', to: 'records', art: 'records' },
     { id: 'highlights', t: 'Highlights', k: 'Replays', d: 'Goals, glove saves and big hits are saved automatically. Rewatch them from any camera in slow motion.', to: 'highlights', art: 'highlights' },

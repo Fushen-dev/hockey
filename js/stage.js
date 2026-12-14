@@ -260,7 +260,7 @@ function coneMaterial(color) {
 
 function buildLights() {
   const { scene } = S;
-  S.hemi = new THREE.HemisphereLight(0x9cc4ff, 0x05070c, 0.28);
+  S.hemi = new THREE.HemisphereLight(0xc5e2ff, 0x283750, 0.39);
   scene.add(S.hemi);
   // Key spot on the subject.
   const key = new THREE.SpotLight(0xffffff, 2.2, 30, Math.PI / 9, 0.55, 1.2);
@@ -268,11 +268,11 @@ function buildLights() {
   key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0004; key.shadow.camera.near = 4; key.shadow.camera.far = 20;
   scene.add(key, key.target); S.key = key;
   // Colored rim lights from behind.
-  S.rimA = new THREE.SpotLight(0x58c8ff, 3.2, 26, Math.PI / 7, 0.6, 1.3); S.rimA.position.set(-6, 6, -6); S.rimA.target.position.set(0, 1.2, 0);
-  S.rimB = new THREE.SpotLight(0xff3a5c, 3.2, 26, Math.PI / 7, 0.6, 1.3); S.rimB.position.set(6, 6, -6); S.rimB.target.position.set(0, 1.2, 0);
+  S.rimA = new THREE.SpotLight(0x58c8ff, 4.4, 26, Math.PI / 7, 0.6, 1.3); S.rimA.position.set(-6, 6, -6); S.rimA.target.position.set(0, 1.2, 0);
+  S.rimB = new THREE.SpotLight(0xff3a5c, 4.4, 26, Math.PI / 7, 0.6, 1.3); S.rimB.position.set(6, 6, -6); S.rimB.target.position.set(0, 1.2, 0);
   scene.add(S.rimA, S.rimA.target, S.rimB, S.rimB.target);
   // Soft front fill.
-  S.fill = new THREE.PointLight(0xdceaff, 1.36, 12, 2); S.fill.position.set(0.5, 1.8, 3.6); scene.add(S.fill);
+  S.fill = new THREE.PointLight(0xfff1df, 1.58, 12, 2); S.fill.position.set(0.5, 1.8, 3.6); scene.add(S.fill);
 
   // Volumetric beams sweeping from the rafters.
   S.cones = [];
