@@ -54,7 +54,7 @@ function rail(tab) {
     h('b', {}, s.gp ? `${s.w}-${s.l}-${s.otl} · LV ${lv.lv}` : 'No games played yet'),
     h('p', {}, s.gp ? `${s.gf} goals for, ${s.ga} against across ${s.gp} game${s.gp === 1 ? '' : 's'}.` : 'Finish a Quick Play or Tournament game and it will be recorded here.')));
   cards.push(h('button', { class: 'f news', 'data-key': 'n-build', 'data-a': '', onclick: () => go('credits', { roadmap: true }) },
-    h('small', {}, 'Build notes'), h('b', {}, 'Arena update'), h('p', {}, 'New ice lighting, music and merch. View all six phases.')));
+    h('small', {}, 'Build notes'), h('b', {}, 'Broadcast update'), h('p', {}, 'Meet the new commentary team. See the 3D crest in Shop.')));
   return h('aside', { class: 'rail' }, h('div', { class: 'rail-h', 'data-a': '' }, h('span', { class: 'kicker' }, 'Featured')), cards);
 }
 

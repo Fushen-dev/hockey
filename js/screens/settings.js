@@ -1,3 +1,4 @@
+import { call, stopBooth } from '../commentary.js';
 import { trackPicker } from '../arena-dj.js';
 import { register, h, optRow, sliderRow, btn, setFocus, ctx, focused, dialog, toast, rerender } from '../ui.js';
 import { TM, TEAM_IDS, state } from '../data.js';
@@ -52,6 +53,7 @@ register('settings', {
     const bar = h('div', { class: 'cats', 'data-a': '' });
     const side = h('div', { class: 'sum' });
     const build = () => {
+      stopBooth();
       bar.innerHTML = '';
       bar.append(h('span', { class: 'tab-k k-LB' }, 'Q'));
       CATS.forEach((c, i) => bar.append(h('button', { class: 'cat' + (i === cat ? ' on' : ''), onclick: () => { cat = i; build(); } }, c)));
@@ -72,7 +74,15 @@ register('settings', {
         sliderRow({ key: 'sfx', label: 'Game sound effects', get: () => state.sfxVol, set: v => (state.sfxVol = v), onChange: fire }),
         sliderRow({ key: 'crowd', label: 'Crowd & ambience', get: () => state.crowdVol, set: v => (state.crowdVol = v), onChange: fire }),
         optRow({ key: 'mute', label: 'Game audio', options: [[false, 'On'], [true, 'Muted']], get: () => state.muted, set: v => (state.muted = v), onChange: fire }),
-        optRow({ key: 'comm2', label: 'Play-by-play voice', options: [[true, 'On'], [false, 'Off']], get: () => state.commOn, set: v => (state.commOn = v), onChange: fire, desc: 'Uses your browser’s speech synthesis voice.' })
+        optRow({ key: 'comm2', label: 'Commentary', options: [[true, 'On'], [false, 'Off']], get: () => state.commOn, set: v => (state.commOn = v), onChange: fire, desc: 'Play-by-play and analysis use generated voices. You can still read the calls when muted.' }),
+        sliderRow({ key: 'commVol', label: 'Commentary volume', get: () => state.commVol, set: v => (state.commVol = v), onChange: fire }),
+        optRow({ key: 'analysis', label: 'Replay analyst', options: [[true, 'On'], [false, 'Off']], get: () => state.analysisOn, set: v => (state.analysisOn = v), onChange: fire, desc: 'Adds a second voice for the pregame, replays and intermissions.' }),
+        h('div', {class:'booth-preview'},
+          btn('Preview commentary', () => {
+            if (state.muted || !state.commOn || !state.commVol) return toast('Enable game audio and turn up commentary first.', 'warn');
+            stopBooth(); call('first', '', 'first');
+          }, '', {key:'preview-voice'}),
+          btn('Stop', stopBooth, '', {key:'stop-voice'}))
       ];
       if (name === 'Audio') rows.push(h('div', { class: 'opt-group' }, 'Arena DJ · files saved in this browser'), trackPicker('entrance', 'Entrance'), trackPicker('goal', 'Goal song'), trackPicker('stoppage', 'Stoppage'));
       if (name === 'Controls') rows = [
@@ -111,5 +121,5 @@ register('settings', {
     ctx.onTab = d => { cat = (cat + d + CATS.length) % CATS.length; uiSound('tab'); build(); };
     stageFor('settings', 'plain');
   },
-  leave() { persist(); window.dispatchEvent(new Event('chel:settings')); }
+  leave() { stopBooth(); persist(); window.dispatchEvent(new Event('chel:settings')); }
 });

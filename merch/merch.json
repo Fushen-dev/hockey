@@ -41,25 +41,19 @@
     },
     {
       "id": "print3d",
-      "name": "3D-Printed Crest Display",
-      "tagline": "3D print · Design preview",
+      "name": "CHEL Hanging Crest",
+      "tagline": "3D print · Raised shield",
       "price": 24.99,
       "images": [
-        "merch/images/print3d.svg"
+        "merch/images/print-front.jpg",
+        "merch/images/print-top.jpg",
+        "merch/images/print-profile.jpg"
       ],
-      "description": "A raised Chel 27 crest on a stand, 3D printed in PLA and finished by hand.",
+      "description": "A raised CHEL shield with an integrated hanging loop. Turn to the side view to see the depth of the lettering and border.",
       "details": [
-        "PLA, about 12 cm tall",
-        "Printed to order",
-        "Stand included"
+        "One 3D-printed crest",
+        "Model rendered in navy, white and ice blue. Actual print colors may vary."
       ],
-      "options": {
-        "Colour": [
-          "Ice Blue",
-          "Black",
-          "White"
-        ]
-      },
       "checkoutUrl": ""
     }
   ],

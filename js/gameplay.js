@@ -1,6 +1,7 @@
+import { call, stopBooth, describeGoal, describeFinal, trackPlay } from './commentary.js';
 import { houseLights, updateBowl } from './arena-show.js';
 import { TM, customPro, state, getLineup, BOOKS, ARENAS } from './data.js';
-import { playSfx, speakComm, playRoar, playGoalSong, startAmbience, stopAmbience, setCrowdLevel, playOrgan, playEntrance, playHit, stopArenaMusic } from './audio.js';
+import { playSfx, playRoar, playGoalSong, startAmbience, stopAmbience, setCrowdLevel, playOrgan, playEntrance, playHit, stopArenaMusic } from './audio.js';
 import { skate as animateSkater, posePlayer, replayPose, releasePlayer } from './skater.js';
 import { engine, initEngine, addMesh, mat, createSkater, createRef, paintIce, recolorCrowd, scratchIce, flushIce } from './engine3d.js';
 
@@ -91,6 +92,7 @@ export function togglePause() {
   if (!game || game.over || game.lock) return;
   game.paused = !game.paused;
   if (game.paused) {
+    stopBooth();
     showModal('GAME PAUSED', 'Adjust camera or resume play.', [
       ['Resume', () => togglePause()],
       ['Restart', () => startGame()],
@@ -102,6 +104,7 @@ export function togglePause() {
 }
 
 export function stopGame() {
+  stopBooth();
   if (game && game.removeAimPointer) game.removeAimPointer();
   cancelAnimationFrame(raf);
   document.getElementById('pgCard')?.classList.remove('on');
@@ -321,7 +324,9 @@ export function startGame() {
 
   $('replayBadge').classList.remove('on');
   $('modal').classList.remove('on');
-  if (state.pregame === false || isPractice || isShootout) speakComm(`Welcome to tonight's matchup: ${awayT.full} at ${homeT.full}!`, true);
+
+  if (isShootout) call('shootout');
+  else if (!isPractice && state.pregame === false) call('quick', awayT.full+' at '+homeT.full);
   updateBug();
   updatePlayerHud();
   $('gameStatus').textContent = isShootout
@@ -461,7 +466,7 @@ export function startFight() {
     `#${p.userData.info.num} ${p.userData.info.name} VS #${opp.userData.info.num} ${opp.userData.info.name}`,
     1.5
   );
-  speakComm(`Gloves are dropped! ${p.userData.info.name} and ${opp.userData.info.name} square off!`, true);
+  call('fight', `Gloves are dropped! ${p.userData.info.name} and ${opp.userData.info.name} square off!`);
 }
 
 function throwPunch(attacker, defender, heavy = false) {
@@ -523,10 +528,7 @@ function throwPunch(attacker, defender, heavy = false) {
     }
     game.fightCooldown = 4.0;
     showBanner('TAKEDOWN!', `${winner.userData.info.name.toUpperCase()} WINS THE FIGHT · 5:00 FIGHTING MAJOR`, 1.7);
-    speakComm(
-      `Big right hand! ${winner.userData.info.name} takes down ${loser.userData.info.name} and the crowd erupts!`,
-      true
-    );
+    call('fightend', `Big right hand! ${winner.userData.info.name} takes down ${loser.userData.info.name} and the crowd erupts!`);
     setTimeout(() => {
       if (game && game.fight === f) game.fight = null;
     }, 1300);
@@ -565,9 +567,9 @@ function applyBodyCheck(checker, opp) {
     game.carrier = null;
     const fwd = new THREE.Vector3(Math.sin(checker.rotation.y), 0, Math.cos(checker.rotation.y));
     game.puckVel.copy(fwd.multiplyScalar(3.5));
-    speakComm(`Huge open-ice hit by ${checker.userData.info.name}! Puck is loose!`);
+    call('hit', `Huge open-ice hit by ${checker.userData.info.name}! Puck is loose!`);
   } else {
-    speakComm(`Heavy body check delivered by ${checker.userData.info.name}!`);
+    call('hit', `Heavy body check delivered by ${checker.userData.info.name}!`);
     if (
       state.penalties &&
       game.mode === '5v5' &&
@@ -618,6 +620,7 @@ export function triggerShoot(power = 1, who = null) {
     game.shotOriginX = p.position.x;
     game.icingEligible = sdir * p.position.x < 0 && game.pp[1 - side] <= 0;
     playSfx('shot');
+    call(isOneTimer ? 'one' : back ? 'backhand' : 'shot', p.userData.info.name+' · '+kind);
     $('gameStatus').textContent = 'SHOT: ' + kind;
     spawnParticles(game.puck.position, '#58c8ff', isOneTimer ? 10 : 5);
   } else if (p.userData.downTimer <= 0 && p.userData.checkTimer <= 0) {
@@ -889,7 +892,7 @@ function goalieSave(g) {
   game.shotLive = null;
   game.crowdExcite = Math.max(game.crowdExcite, 0.7);
   spawnParticles(P, '#ffffff', 6);
-  if (u.saveKind === 'glove' && hgt > 0.55 && Math.random() < 0.65) { playSfx('pass'); emitHighlight('save', `GLOVE SAVE · ${u.info.name}`); freezePuck(g, 'GLOVE SAVE'); if (Math.random() < 0.5) speakComm(`Glove save by ${u.info.name}!`); return true; }
+  if (u.saveKind === 'glove' && hgt > 0.55 && Math.random() < 0.65) { playSfx('pass'); emitHighlight('save', `GLOVE SAVE · ${u.info.name}`); freezePuck(g, 'GLOVE SAVE'); call('glove', `Glove save by ${u.info.name}!`); return true; }
   const ctrl = clamp((rating - 75) / 22, 0, 1);
   const out = game.puckVel.length() * (0.18 + (1 - ctrl) * 0.22);
   const side = Math.sign(P.z - g.position.z) || (Math.random() < 0.5 ? -1 : 1);
@@ -898,7 +901,7 @@ function goalieSave(g) {
   game.lastTouch = g;
   playSfx('hit');
   $('gameStatus').textContent = `${u.saveKind.toUpperCase()} SAVE · ${u.info.name}`;
-  if (Math.random() < 0.35) speakComm(`${u.saveKind === 'pad' ? 'Pad' : 'Blocker'} save by ${u.info.name}, rebound is loose!`);
+  call(out > 7 ? 'rebound' : u.saveKind, u.info.name+' makes the '+u.saveKind+' save!');
   return true;
 }
 
@@ -926,7 +929,7 @@ function shotContacts() {
         playSfx('hit'); spawnParticles(P, '#ffc82e', 6);
         game.crowdExcite = Math.max(game.crowdExcite, 0.8);
         $('gameStatus').textContent = `BLOCKED · ${u.info.name}`;
-        if (Math.random() < 0.4) speakComm(`${u.info.name} gets in the lane and blocks it!`);
+        call('block', `${u.info.name} gets in the lane and blocks it!`);
         return;
       }
       if (Math.abs(P.x - netX) < 6) sl.screened = true;
@@ -965,6 +968,9 @@ function resolveFaceoff(win, why) {
   game.carrier = win ? game.human : game.human2 || aiC || game.human;
   game.lastTouch = game.carrier;
   game.fow[win ? 0 : 1]++;
+  const opening = game.boothPeriod !== game.period;
+  game.boothPeriod = game.period;
+  call(opening ? ({1:'draw',2:'second',3:'third',OT:'otstart'}[game.period] || 'draw') : 'restart');
   playSfx('shot');
   $('gameStatus').textContent = `FACEOFF ${win ? 'WON' : 'LOST'} · ${why}`;
 }
@@ -978,7 +984,7 @@ function callPenalty(p, type, mins = 2) {
   game.refs.forEach(r => (r.userData.callTimer = 1.4));
   playSfx('whistle');
   showBanner('PENALTY', `${u.info.name.toUpperCase()} · ${mins}:00 ${type}`, 1.4);
-  speakComm(`${u.info.name} goes to the box for ${type.toLowerCase()}.`, true);
+  call('penalty', `${u.info.name} goes to the box for ${type.toLowerCase()}.`);
 }
 
 // Injuries (Match Setup → Injuries): hurt player leaves, the team's extra skater takes the spot.
@@ -991,7 +997,7 @@ function injure(p) {
   const onIce = new Set(game.players.map(q => q.userData.info.name));
   const sub = team.roster.find(r => r.pos !== 'G' && !onIce.has(r.name) && !game.injuries.includes(r.name));
   showBanner('INJURY', `${u.info.name.toUpperCase()} IS HURT ON THE PLAY`, 1.6);
-  speakComm(`${u.info.name} is slow to get up and heads down the tunnel.`, true);
+  call('injury', `${u.info.name} is slow to get up and heads down the tunnel.`);
   if (!sub) { u.downTimer = 3.5; return; }
   const n = createSkater(team, sub, false, null, u.side === 1);
   Object.assign(n.userData, { side: u.side, role: u.role, homePos: u.homePos });
@@ -1037,20 +1043,21 @@ function updatePregame(dt) {
   if (st !== pg.stage) {
     pg.stage = st; pg.cut = st < 4;
     if (st > 0) playHit();
-    if (st === 0) { pgCard(`Live from ${ar.name || 'the arena'}`, `${A.full} at ${H.full}`); playRoar(2.5); playEntrance(13); speakComm(`Good evening and welcome to ${ar.name || 'the arena'}! ${A.full} visit ${H.full} tonight.`, true); }
+    if (st === 0) { pgCard(`Live from ${ar.name || 'the arena'}`, `${A.full} at ${H.full}`); playRoar(2.5); playEntrance(13); call('intro', A.full+' at '+H.full+' · '+(ar.name||'Live'), 'intro'); }
     if (st === 1) pgCard(`${A.city} · Starting lineup`, A.name, pgRows(A));
     if (st === 2) { pgCard(`${H.city} · Starting lineup`, H.name, pgRows(H)); playRoar(3); }
     if (st === 3) {
       const hg = H.roster.find(p => p.pos === 'G'), ag = A.roster.find(p => p.pos === 'G');
       pgCard('Starting goaltenders', 'Between the pipes', `<span><i>${H.a}</i>#${hg.num} ${hg.name} · ${hg.ovr}</span><span><i>${A.a}</i>#${ag.num} ${ag.name} · ${ag.ovr}</span>`);
     }
-    if (st === 4) { const el = document.getElementById('pgCard'); if (el) el.classList.remove('on'); }
+    if (st === 4) { call('ready'); const el = document.getElementById('pgCard'); if (el) el.classList.remove('on'); }
   }
   if (pg.t >= pg.dur) endPregame();
 }
 function endPregame() {
   if (!game || !game.pregame) return;
   game.pregame = null;
+  stopBooth();
   stopArenaMusic();
   pregameLightsOff();
   const el = document.getElementById('pgCard'); if (el) el.classList.remove('on');
@@ -1132,13 +1139,16 @@ export function applySnapshot(s) {
     playSfx('horn'); playRoar(3); playGoalSong(TM[side === 0 ? state.home : state.away].a);
     showBanner('GOAL!', TM[side === 0 ? state.home : state.away].full, 1.8);
   }
-  g.score = [...s.sc]; g.sog = [...s.sog]; g.time = s.t; g.period = s.per; g.pp = s.pp; g.faceoff = s.fo ? 1 : 0; g.goalTimer = s.gt ? 1 : 0;
+  g.score = [...s.sc];
+  if (s.gt && !g.goalTimer) call('goal', 'Goal!');
+  g.sog = [...s.sog]; g.time = s.t; g.period = s.per; g.pp = s.pp; g.faceoff = s.fo ? 1 : 0; g.goalTimer = s.gt ? 1 : 0;
   g.puck.position.set(s.p[0], s.p[1], s.p[2]);
   s.pl.forEach((d, i) => { const p = g.players[i]; if (!p) return; p.userData.net = d; });
   if (s.h2 >= 0 && g.players[s.h2]) g.human = g.players[s.h2];
   if (s.st) $('gameStatus').textContent = s.st;
   if (s.ov && !g.over) {
     g.over = true;
+    describeFinal(g);
     const won = s.sc[1] > s.sc[0];
     showModal(won ? 'YOU WIN!' : `${TM[state.home].full} WIN`, `Final · ${TM[state.away].a} ${s.sc[1]} – ${s.sc[0]} ${TM[state.home].a}`, [['Back to Online', () => onExitToMenu && onExitToMenu('menu')]]);
   }
@@ -1255,6 +1265,7 @@ function updateAI(dt) {
           const aim = new THREE.Vector3(netX - p.position.x, 0, az2 - p.position.z).normalize();
           game.puckVel.copy(aim.multiplyScalar(16.5 + Math.random() * 5));
           game.puckVel.y = 0.6 + Math.random() * 1.6;
+          call('shot', u.info.name+' shoots!');
           game.shotLive = { side: s, shooter: p, oneTimer: false, kind: 'WRIST SHOT', t: 0 };
           pstat(p, 's');
           game.lastTouch = p;
@@ -1370,6 +1381,7 @@ function updateGame(dt) {
       if (game.mode === 'shootout') {
         if (game.shootoutRound >= game.shootoutMax) {
           game.over = true;
+          call('soend');
           showModal(
             'SHOOTOUT COMPLETE',
             game.score[0] > game.score[1] ? 'YOU WIN THE SHOOTOUT!' : 'GOALIE TAKES THE WIN',
@@ -1380,6 +1392,7 @@ function updateGame(dt) {
           );
         } else {
           game.shootoutRound++;
+          call('attempt');
           game.human.position.set(0, 0, 0);
           game.carrier = game.human;
           game.time = 15;
@@ -1500,12 +1513,15 @@ function updateGame(dt) {
 
   // Period Clock
   if (game.mode !== 'practice') {
+    const priorTime = game.time;
     game.time -= dt;
+    if (game.mode === '5v5' && priorTime > 60 && game.time <= 60) call('minute');
     if (game.time <= 0) {
       game.time = 0;
       if (game.mode === 'shootout') {
         if (game.shootoutRound >= game.shootoutMax) {
           game.over = true;
+          call('soend');
           showModal('SHOOTOUT COMPLETE', game.score[0] > game.score[1] ? 'VICTORY!' : 'FINAL', [
             ['Rematch', () => startGame()],
             ['Menu', () => onExitToMenu && onExitToMenu('menu')]
@@ -1513,6 +1529,7 @@ function updateGame(dt) {
           return;
         }
         game.shootoutRound++;
+          call('attempt');
         game.human.position.set(0, 0, 0);
         game.carrier = game.human;
         game.time = 15;
@@ -1523,10 +1540,12 @@ function updateGame(dt) {
         game.paused = true;
         game.lock = true;
         playSfx('whistle');
+        call('period', '', 'period');
         showModal(`END OF PERIOD ${game.period}`, 'Intermission Stats', [
           [
             'Start Next Period',
             () => {
+              stopBooth();
               game.period++;
               game.time = state.periodLen;
               game.paused = false;
@@ -1541,10 +1560,12 @@ function updateGame(dt) {
         game.paused = true;
         game.lock = true;
         playSfx('whistle');
+        call('overtime', '', 'ot');
         showModal('OVERTIME!', 'Sudden Death — Next Goal Wins', [
           [
             'Start OT',
             () => {
+              stopBooth();
               game.period = 'OT';
               game.time = 60;
               game.paused = false;
@@ -1558,6 +1579,7 @@ function updateGame(dt) {
       } else {
         game.over = true;
         playSfx('whistle');
+        describeFinal(game);
         const won = game.score[0] > game.score[1];
         if (game.onFinal) try { game.onFinal({ gf: game.score[0], ga: game.score[1], ot: game.period === 'OT' }); } catch (e) {}
         if (state.bracketActive && onBracketComplete) {
@@ -1772,10 +1794,7 @@ function updateGame(dt) {
             ? game.lastTouch.userData.info
             : { num: 97, name: 'Team Goal' };
         showBanner('GOAL!', `${TM[scoringSide === 0 ? state.home : state.away].full} · #${scorer.num} ${scorer.name}`, 1.8);
-        speakComm(
-          `HE SCORES! ${scorer.name} buries it for ${TM[scoringSide === 0 ? state.home : state.away].full}!`,
-          true
-        );
+        describeGoal(game, scoringSide, scorer.name === 'Team Goal' ? 'Goal! '+TM[scoringSide === 0 ? state.home : state.away].full : `HE SCORES! ${scorer.name} buries it for ${TM[scoringSide === 0 ? state.home : state.away].full}!`);
         game.crowdExcite = 1.5;
         game.goalTimer = 5.5;
         game.replayBuf.push({ puck: game.puck.position.clone(), players: game.players.map(p => ({ pos:p.position.clone(), ry:p.rotation.y, motion:p.userData.motion, phase:p.userData.phase, overlay:p.userData.overlay, actionPhase:p.userData.actionPhase })) });
@@ -1789,6 +1808,7 @@ function updateGame(dt) {
         game.puckVel.x *= -0.8;
         game.puckVel.z += (Math.random() - 0.5) * 4;
         playSfx('post');
+        call('post');
       } else if (
         state.icing &&
         game.mode === '5v5' &&
@@ -1806,7 +1826,7 @@ function updateGame(dt) {
         game.refs.forEach(r => (r.userData.callTimer = 1.2));
         playSfx('whistle');
         showBanner('ICING', 'DEFENSIVE ZONE FACEOFF', 1.1);
-        speakComm('Icing is called. Faceoff comes all the way back.');
+        call('ice');
         return;
       } else if (Math.abs(game.puck.position.x) > 19.3) {
         game.puck.position.x = Math.sign(game.puck.position.x) * 19.3;
@@ -1869,7 +1889,7 @@ function updateGame(dt) {
       game.refs.forEach(r => (r.userData.callTimer = 1.1));
       playSfx('whistle');
       showBanner('OFFSIDE', 'NEUTRAL ZONE FACEOFF', 1.0);
-      speakComm('Whistle for offside at the blue line.');
+      call('offside');
       return;
     }
   }
@@ -2069,6 +2089,7 @@ function loop(now) {
     updateBug();
     updatePlayerHud();
     updateAim();
+    trackPlay(game);
     updateBowl(engine, game, TM[state.home], state.reduceFlash);
     game._f = (game._f || 0) + 1;
     if (game._f % 8 === 0) flushIce();

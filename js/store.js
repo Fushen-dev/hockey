@@ -20,7 +20,7 @@ export const save = {
   bindings: { ...DEFAULT_BINDINGS }
 };
 
-const SETTING_KEYS = ['diff', 'periodLen', 'cam', 'rules', 'penalties', 'icing', 'offside', 'fighting', 'injuries', 'puck', 'ind', 'reduceFlash', 'gameSpeed', 'uiScale', 'camShake', 'quality', 'musicVol', 'sfxVol', 'uiVol', 'crowdVol', 'commOn', 'muted', 'home', 'away', 'arena', 'touchForce'];
+const SETTING_KEYS = ['diff', 'periodLen', 'cam', 'rules', 'penalties', 'icing', 'offside', 'fighting', 'injuries', 'puck', 'ind', 'reduceFlash', 'gameSpeed', 'uiScale', 'camShake', 'quality', 'musicVol', 'sfxVol', 'uiVol', 'crowdVol', 'commOn', 'commVol', 'analysisOn', 'muted', 'home', 'away', 'arena', 'touchForce'];
 
 export function load() {
   try {

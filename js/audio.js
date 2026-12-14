@@ -17,7 +17,15 @@ export function setGameVolumes() {
   if (masterGain) masterGain.gain.value = state.sfxVol;
   if (crowdGain) crowdGain.gain.value = state.crowdVol;
 }
-let lastCommAt = 0;
+let speaking = false;
+export function voiceContext() { ensureAudio(); return actx; }
+export function duckArena(on) {
+  speaking = on;
+  if (!actx) return;
+  const t = actx.currentTime;
+  if (masterGain) masterGain.gain.setTargetAtTime(state.sfxVol * (on ? .53 : 1), t, on ? .028 : .17);
+  if (entranceBus) entranceBus.gain.setTargetAtTime(entranceLevel * (on ? .37 : 1), t, on ? .03 : .18);
+}
 
 function ensureAudio() {
   if (!actx && (window.AudioContext || window.webkitAudioContext)) {
@@ -101,26 +109,6 @@ export function playSfx(type) {
   }
 }
 
-export function speakComm(text, priority = false) {
-  const el = document.getElementById('commText');
-  if (el) el.textContent = text;
-  if (!state.commOn || state.muted || !('speechSynthesis' in window)) return;
-
-  const now = performance.now();
-  if (!priority && now - lastCommAt < 2600) return;
-  lastCommAt = now;
-
-  try {
-    if (priority) window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.rate = 1.12;
-    u.pitch = 1.02;
-    u.volume = 0.75;
-    window.speechSynthesis.speak(u);
-  } catch (e) {
-    // Ignore speech synthesis autoplay restrictions
-  }
-}
 /* ---------- Arena atmosphere: crowd bed, roars, team goal songs ---------- */
 let amb = null;
 function noiseBuf(sec) {
@@ -183,7 +171,8 @@ function beginCue(cue,seconds) {
   ensureAudio();
   if(!actx || playDJ(cue,seconds,state.musicVol)) return false;
   entranceBus=actx.createGain();
-  entranceBus.gain.value=state.musicVol;
+  entranceLevel=state.musicVol;
+  entranceBus.gain.value=entranceLevel*(speaking ? .37 : 1);
   entranceBus.connect(actx.destination);
   return true;
 }
@@ -241,7 +230,7 @@ export function playHit() {
   noiseHit(t, 1.1, 5000, 'highpass', 0.35);
 }
 // 13-second arena-rock entrance: drums, driving bass, power-chord stabs, an arpeggio lead, a snare-roll riser and a final crash.
-let entranceBus = null;
+let entranceBus = null, entranceLevel = 0;
 export function stopArenaMusic() { stopDJ(); if (entranceBus) { entranceBus.disconnect(); entranceBus = null; } }
 export function playEntrance(sec = 13) {
   if (!beginCue('entrance',sec)) return;
@@ -249,6 +238,7 @@ export function playEntrance(sec = 13) {
     organPhrase(canada,.76,3,.15);
     return;
   }
+  entranceLevel *= .72;
   entranceBus.gain.value *= .72;
   const bpm = 126, beat = 60 / bpm, t0 = actx.currentTime + 0.05;
   const roots = [45, 41, 43, 40];                       // A  F  G  E  (MIDI) — one chord per bar

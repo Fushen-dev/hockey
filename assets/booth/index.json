@@ -1,0 +1,1472 @@
+{
+ "calls": {
+  "intro": [
+   [
+    0,
+    55920,
+    "Good evening, hockey fans! The building is buzzing, and we are just about ready for puck drop."
+   ],
+   [
+    55920,
+    39120,
+    "Welcome to the rink! The crowd is on its feet. This should be a good one."
+   ],
+   [
+    95040,
+    36000,
+    "The lights are down. The players are on the ice. It’s hockey night!"
+   ]
+  ],
+  "ready": [
+   [
+    131040,
+    22560,
+    "The two centers settle in. Here we go!"
+   ],
+   [
+    153600,
+    24000,
+    "Everybody’s ready. Let’s drop the puck!"
+   ]
+  ],
+  "draw": [
+   [
+    177600,
+    15600,
+    "Puck is down. We’re underway!"
+   ],
+   [
+    193200,
+    8880,
+    "And we’re off!"
+   ],
+   [
+    202080,
+    18240,
+    "They drop the puck, and here we go!"
+   ]
+  ],
+  "restart": [
+   [
+    220320,
+    12480,
+    "Clean win on the draw."
+   ],
+   [
+    232800,
+    11760,
+    "They win possession."
+   ],
+   [
+    244560,
+    14160,
+    "Off the draw, they’ve got it."
+   ]
+  ],
+  "quick": [
+   [
+    258720,
+    23280,
+    "Welcome to the rink. Let’s play hockey!"
+   ]
+  ],
+  "pass": [
+   [
+    282000,
+    10560,
+    "Right on the tape."
+   ],
+   [
+    292560,
+    9840,
+    "Moves it ahead."
+   ],
+   [
+    302400,
+    9600,
+    "A quick feed."
+   ],
+   [
+    312000,
+    10080,
+    "Takes the pass."
+   ],
+   [
+    322080,
+    9120,
+    "They connect."
+   ]
+  ],
+  "turn": [
+   [
+    331200,
+    7920,
+    "Picked off!"
+   ],
+   [
+    339120,
+    12960,
+    "A change of possession."
+   ],
+   [
+    352080,
+    14880,
+    "And they take it right back!"
+   ],
+   [
+    366960,
+    14400,
+    "That puck changes hands."
+   ]
+  ],
+  "loose": [
+   [
+    381360,
+    9840,
+    "Scoops it up."
+   ],
+   [
+    391200,
+    11040,
+    "Back in possession."
+   ],
+   [
+    402240,
+    12960,
+    "Picks up the loose puck."
+   ]
+  ],
+  "rush": [
+   [
+    415200,
+    9600,
+    "Here they come!"
+   ],
+   [
+    424800,
+    10080,
+    "In over the line."
+   ],
+   [
+    434880,
+    12240,
+    "Across the blue line."
+   ],
+   [
+    447120,
+    11760,
+    "They’re on the attack!"
+   ]
+  ],
+  "slot": [
+   [
+    458880,
+    10800,
+    "Right down the middle!"
+   ],
+   [
+    469680,
+    10560,
+    "Dangerous here!"
+   ],
+   [
+    480240,
+    7680,
+    "In tight!"
+   ]
+  ],
+  "shot": [
+   [
+    487920,
+    6960,
+    "Fires!"
+   ],
+   [
+    494880,
+    8160,
+    "He shoots!"
+   ],
+   [
+    503040,
+    8640,
+    "Lets it go!"
+   ],
+   [
+    511680,
+    7200,
+    "A shot!"
+   ],
+   [
+    518880,
+    7200,
+    "Rips it!"
+   ]
+  ],
+  "one": [
+   [
+    526080,
+    8400,
+    "One timer!"
+   ],
+   [
+    534480,
+    8880,
+    "Off the pass!"
+   ]
+  ],
+  "backhand": [
+   [
+    543360,
+    7680,
+    "Backhand!"
+   ],
+   [
+    551040,
+    9360,
+    "On the backhand!"
+   ]
+  ],
+  "goal": [
+   [
+    560400,
+    15360,
+    "He scores! Oh, what a finish!"
+   ],
+   [
+    575760,
+    18000,
+    "Scores! He finds the back of the net!"
+   ],
+   [
+    593760,
+    13440,
+    "Oh, it’s in! What a goal!"
+   ],
+   [
+    607200,
+    15120,
+    "Oh, what a shot! He scores!"
+   ]
+  ],
+  "first": [
+   [
+    622320,
+    21120,
+    "Oh, he scores! They get the first one!"
+   ],
+   [
+    643440,
+    14880,
+    "Scores! They strike first!"
+   ],
+   [
+    658320,
+    19680,
+    "It’s in! There’s the first goal of the night!"
+   ]
+  ],
+  "tie": [
+   [
+    678000,
+    17280,
+    "He scores! And we’re all tied up!"
+   ],
+   [
+    695280,
+    15840,
+    "Scores! We’ve got a tie game!"
+   ]
+  ],
+  "lead": [
+   [
+    711120,
+    16560,
+    "Scores! And they take the lead!"
+   ],
+   [
+    727680,
+    15600,
+    "He scores! They’re out in front!"
+   ]
+  ],
+  "otgoal": [
+   [
+    743280,
+    17520,
+    "Scores! They win it in overtime!"
+   ],
+   [
+    760800,
+    19440,
+    "It’s in! And that’ll do it in overtime!"
+   ]
+  ],
+  "late": [
+   [
+    780240,
+    35280,
+    "He scores! Can you believe it? They take the lead in the final minute!"
+   ]
+  ],
+  "glove": [
+   [
+    815520,
+    12480,
+    "Oh, what a glove save!"
+   ],
+   [
+    828000,
+    14160,
+    "Snags it and holds on."
+   ],
+   [
+    842160,
+    11520,
+    "Out comes the glove!"
+   ]
+  ],
+  "blocker": [
+   [
+    853680,
+    12480,
+    "Gets the blocker on it!"
+   ],
+   [
+    866160,
+    15120,
+    "Turned aside with the blocker!"
+   ]
+  ],
+  "pad": [
+   [
+    881280,
+    8400,
+    "Kicked away!"
+   ],
+   [
+    889680,
+    12000,
+    "A big pad save!"
+   ],
+   [
+    901680,
+    10320,
+    "Gets a pad on it!"
+   ]
+  ],
+  "rebound": [
+   [
+    912000,
+    12000,
+    "Rebound! Still loose!"
+   ],
+   [
+    924000,
+    14400,
+    "Saved! A second chance!"
+   ]
+  ],
+  "block": [
+   [
+    938400,
+    11040,
+    "Blocked in front!"
+   ],
+   [
+    949440,
+    13920,
+    "Gets in the shooting lane!"
+   ],
+   [
+    963360,
+    12480,
+    "That never got through."
+   ]
+  ],
+  "post": [
+   [
+    975840,
+    9360,
+    "Off the iron!"
+   ],
+   [
+    985200,
+    12480,
+    "Rings it off the post!"
+   ]
+  ],
+  "hit": [
+   [
+    997680,
+    8160,
+    "What a hit!"
+   ],
+   [
+    1005840,
+    8880,
+    "A heavy check!"
+   ],
+   [
+    1014720,
+    10080,
+    "A big collision!"
+   ]
+  ],
+  "ice": [
+   [
+    1024800,
+    23760,
+    "That’s icing. They’ll bring it all the way back."
+   ],
+   [
+    1048560,
+    15840,
+    "And the whistle goes for icing."
+   ]
+  ],
+  "offside": [
+   [
+    1064400,
+    12000,
+    "Offside at the line."
+   ],
+   [
+    1076400,
+    23760,
+    "Just a step too soon. That’s offside."
+   ]
+  ],
+  "penalty": [
+   [
+    1100160,
+    22320,
+    "There’s the whistle! A penalty coming up."
+   ],
+   [
+    1122480,
+    18960,
+    "The referee sends him to the box."
+   ]
+  ],
+  "injury": [
+   [
+    1141440,
+    25440,
+    "He’s slow to get up. They’ll take a look at him."
+   ]
+  ],
+  "fight": [
+   [
+    1166880,
+    11040,
+    "The gloves are off!"
+   ],
+   [
+    1177920,
+    25200,
+    "And here we go, they’re going to drop the gloves!"
+   ]
+  ],
+  "fightend": [
+   [
+    1203120,
+    21120,
+    "Down they go! The officials step in."
+   ]
+  ],
+  "period": [
+   [
+    1224240,
+    27120,
+    "That’s the horn. We’ll be right back after the break."
+   ],
+   [
+    1251360,
+    19440,
+    "And that brings the period to a close."
+   ]
+  ],
+  "second": [
+   [
+    1270800,
+    18480,
+    "The second period is underway."
+   ]
+  ],
+  "third": [
+   [
+    1289280,
+    17520,
+    "Here we go, the third period!"
+   ]
+  ],
+  "minute": [
+   [
+    1306800,
+    17040,
+    "One minute to go in the period."
+   ],
+   [
+    1323840,
+    12000,
+    "Down to the last minute."
+   ]
+  ],
+  "overtime": [
+   [
+    1335840,
+    32640,
+    "We’re tied after regulation. We’re going to overtime!"
+   ]
+  ],
+  "otstart": [
+   [
+    1368480,
+    24720,
+    "Overtime begins. Next goal wins!"
+   ]
+  ],
+  "final": [
+   [
+    1393200,
+    27120,
+    "That’s the final horn! What a night at the rink."
+   ],
+   [
+    1420320,
+    23520,
+    "And that’ll do it! This one is in the books."
+   ]
+  ],
+  "shootout": [
+   [
+    1443840,
+    32640,
+    "It’s the shootout! One skater, one goalie. Here we go!"
+   ]
+  ],
+  "attempt": [
+   [
+    1476480,
+    14160,
+    "Here comes the next shooter."
+   ],
+   [
+    1490640,
+    9840,
+    "He skates in."
+   ],
+   [
+    1500480,
+    12960,
+    "Let’s see what he’s got."
+   ]
+  ],
+  "sogoal": [
+   [
+    1513440,
+    15360,
+    "He scores! Beats him clean!"
+   ],
+   [
+    1528800,
+    8880,
+    "And he buries it!"
+   ],
+   [
+    1537680,
+    12240,
+    "Scores! What a move!"
+   ]
+  ],
+  "soend": [
+   [
+    1549920,
+    15120,
+    "And that wraps up the shootout!"
+   ]
+  ],
+  "analysis.intro": [
+   [
+    1565040,
+    53280,
+    "I’m watching the first pass out of the zone tonight. Get that right and you can really stretch the ice."
+   ],
+   [
+    1618320,
+    53040,
+    "Watch the gap between the defense and the forwards. Give these guys room and they’ll make you pay."
+   ]
+  ],
+  "analysis.goal": [
+   [
+    1671360,
+    43680,
+    "Look at the release here. By the time the goalie sees it, that puck is already gone."
+   ],
+   [
+    1715040,
+    42480,
+    "Watch the replay. He only needs a sliver of daylight to get that puck through."
+   ]
+  ],
+  "analysis.tie": [
+   [
+    1757520,
+    36960,
+    "That changes everything. Now both benches are right back in it."
+   ]
+  ],
+  "analysis.first": [
+   [
+    1794480,
+    36720,
+    "That first one matters. Now you can settle down and play your game."
+   ]
+  ],
+  "analysis.save": [
+   [
+    1831200,
+    46320,
+    "Watch the feet here. A goalie has to get set before that shot comes off the blade."
+   ]
+  ],
+  "analysis.ice": [
+   [
+    1877520,
+    55440,
+    "A clean breakout starts with support. Someone has to come back and give the puck carrier an option."
+   ]
+  ],
+  "analysis.period": [
+   [
+    1932960,
+    54960,
+    "Those little battles along the boards can make all the difference. That’s where I’d start next period."
+   ]
+  ],
+  "analysis.shots": [
+   [
+    1987920,
+    40560,
+    "They’re getting outshot. I’d like to see them get a few more pucks through traffic."
+   ]
+  ],
+  "analysis.penalty": [
+   [
+    2028480,
+    46320,
+    "Watch for a quick pass across the ice. Make that goalie move from post to post."
+   ]
+  ],
+  "analysis.ot": [
+   [
+    2074800,
+    34080,
+    "Possession is everything now. One turnover can end the night."
+   ]
+  ],
+  "team.ANA": [
+   [
+    2108880,
+    11520,
+    "Here come the Ducks!"
+   ]
+  ],
+  "player.ANA": [
+   [
+    2120400,
+    13680,
+    "Leo Carlsson has it."
+   ]
+  ],
+  "win.ANA": [
+   [
+    2134080,
+    8880,
+    "The Ducks win it!"
+   ]
+  ],
+  "team.BOS": [
+   [
+    2142960,
+    13920,
+    "The Bruins on the attack!"
+   ]
+  ],
+  "player.BOS": [
+   [
+    2156880,
+    14880,
+    "Here’s Elias Lindholm."
+   ]
+  ],
+  "win.BOS": [
+   [
+    2171760,
+    11520,
+    "The Bruins win it!"
+   ]
+  ],
+  "team.BUF": [
+   [
+    2183280,
+    11520,
+    "In come the Sabres!"
+   ]
+  ],
+  "player.BUF": [
+   [
+    2194800,
+    16080,
+    "Tage Thompson takes over."
+   ]
+  ],
+  "win.BUF": [
+   [
+    2210880,
+    10560,
+    "The Sabres win it!"
+   ]
+  ],
+  "team.CGY": [
+   [
+    2221440,
+    12960,
+    "The Flames bring it in."
+   ]
+  ],
+  "player.CGY": [
+   [
+    2234400,
+    16560,
+    "On the stick of Nazem Kadri."
+   ]
+  ],
+  "win.CGY": [
+   [
+    2250960,
+    10800,
+    "The Flames win it!"
+   ]
+  ],
+  "team.CAR": [
+   [
+    2261760,
+    14640,
+    "Here come the Hurricanes!"
+   ]
+  ],
+  "player.CAR": [
+   [
+    2276400,
+    14160,
+    "Sebastian Aho has it."
+   ]
+  ],
+  "win.CAR": [
+   [
+    2290560,
+    11760,
+    "The Hurricanes win it!"
+   ]
+  ],
+  "team.CHI": [
+   [
+    2302320,
+    15120,
+    "The Blackhawks on the attack!"
+   ]
+  ],
+  "player.CHI": [
+   [
+    2317440,
+    13200,
+    "Here’s Connor Bedard."
+   ]
+  ],
+  "win.CHI": [
+   [
+    2330640,
+    11520,
+    "The Blackhawks win it!"
+   ]
+  ],
+  "team.COL": [
+   [
+    2342160,
+    13440,
+    "In come the Avalanche!"
+   ]
+  ],
+  "player.COL": [
+   [
+    2355600,
+    18000,
+    "Nathan MacKinnon takes over."
+   ]
+  ],
+  "win.COL": [
+   [
+    2373600,
+    11760,
+    "The Avalanche win it!"
+   ]
+  ],
+  "team.CBJ": [
+   [
+    2385360,
+    14880,
+    "The Blue Jackets bring it in."
+   ]
+  ],
+  "player.CBJ": [
+   [
+    2400240,
+    15600,
+    "On the stick of Sean Monahan."
+   ]
+  ],
+  "win.CBJ": [
+   [
+    2415840,
+    12960,
+    "The Blue Jackets win it!"
+   ]
+  ],
+  "team.DAL": [
+   [
+    2428800,
+    12240,
+    "Here come the Stars!"
+   ]
+  ],
+  "player.DAL": [
+   [
+    2441040,
+    12480,
+    "Roope Hintz has it."
+   ]
+  ],
+  "win.DAL": [
+   [
+    2453520,
+    10320,
+    "The Stars win it!"
+   ]
+  ],
+  "team.DET": [
+   [
+    2463840,
+    15360,
+    "The Red Wings on the attack!"
+   ]
+  ],
+  "player.DET": [
+   [
+    2479200,
+    13440,
+    "Here’s Dylan Larkin."
+   ]
+  ],
+  "win.DET": [
+   [
+    2492640,
+    12240,
+    "The Red Wings win it!"
+   ]
+  ],
+  "team.EDM": [
+   [
+    2504880,
+    12240,
+    "In come the Oilers!"
+   ]
+  ],
+  "player.EDM": [
+   [
+    2517120,
+    16560,
+    "Connor McDavid takes over."
+   ]
+  ],
+  "win.EDM": [
+   [
+    2533680,
+    11040,
+    "The Oilers win it!"
+   ]
+  ],
+  "team.FLA": [
+   [
+    2544720,
+    12960,
+    "The Panthers bring it in."
+   ]
+  ],
+  "player.FLA": [
+   [
+    2557680,
+    19440,
+    "On the stick of Aleksander Barkov."
+   ]
+  ],
+  "win.FLA": [
+   [
+    2577120,
+    10800,
+    "The Panthers win it!"
+   ]
+  ],
+  "team.LAK": [
+   [
+    2587920,
+    11520,
+    "Here come the Kings!"
+   ]
+  ],
+  "player.LAK": [
+   [
+    2599440,
+    13920,
+    "Anze Kopitar has it."
+   ]
+  ],
+  "win.LAK": [
+   [
+    2613360,
+    9600,
+    "The Kings win it!"
+   ]
+  ],
+  "team.MIN": [
+   [
+    2622960,
+    13920,
+    "The Wild on the attack!"
+   ]
+  ],
+  "player.MIN": [
+   [
+    2636880,
+    15840,
+    "Here’s Joel Eriksson Ek."
+   ]
+  ],
+  "win.MIN": [
+   [
+    2652720,
+    10320,
+    "The Wild win it!"
+   ]
+  ],
+  "team.MTL": [
+   [
+    2663040,
+    16080,
+    "The Canadiens on the attack!"
+   ]
+  ],
+  "player.MTL": [
+   [
+    2679120,
+    14880,
+    "Nick Suzuki takes over."
+   ]
+  ],
+  "win.MTL": [
+   [
+    2694000,
+    12720,
+    "The Canadiens win it!"
+   ]
+  ],
+  "team.NSH": [
+   [
+    2706720,
+    13200,
+    "The Predators bring it in."
+   ]
+  ],
+  "player.NSH": [
+   [
+    2719920,
+    18480,
+    "On the stick of Steven Stamkos."
+   ]
+  ],
+  "win.NSH": [
+   [
+    2738400,
+    11040,
+    "The Predators win it!"
+   ]
+  ],
+  "team.NJD": [
+   [
+    2749440,
+    12000,
+    "Here come the Devils!"
+   ]
+  ],
+  "player.NJD": [
+   [
+    2761440,
+    11280,
+    "Jack Hughes has it."
+   ]
+  ],
+  "win.NJD": [
+   [
+    2772720,
+    10560,
+    "The Devils win it!"
+   ]
+  ],
+  "team.NYI": [
+   [
+    2783280,
+    15600,
+    "The Islanders on the attack!"
+   ]
+  ],
+  "player.NYI": [
+   [
+    2798880,
+    12000,
+    "Here’s Bo Horvat."
+   ]
+  ],
+  "win.NYI": [
+   [
+    2810880,
+    12000,
+    "The Islanders win it!"
+   ]
+  ],
+  "team.NYR": [
+   [
+    2822880,
+    12720,
+    "In come the Rangers!"
+   ]
+  ],
+  "player.NYR": [
+   [
+    2835600,
+    19200,
+    "Mika Zibanejad takes over."
+   ]
+  ],
+  "win.NYR": [
+   [
+    2854800,
+    11280,
+    "The Rangers win it!"
+   ]
+  ],
+  "team.OTT": [
+   [
+    2866080,
+    13200,
+    "The Senators bring it in."
+   ]
+  ],
+  "player.OTT": [
+   [
+    2879280,
+    18720,
+    "On the stick of Tim Stutzle."
+   ]
+  ],
+  "win.OTT": [
+   [
+    2898000,
+    10560,
+    "The Senators win it!"
+   ]
+  ],
+  "team.PHI": [
+   [
+    2908560,
+    12960,
+    "Here come the Flyers!"
+   ]
+  ],
+  "player.PHI": [
+   [
+    2921520,
+    13680,
+    "Trevor Zegras has it."
+   ]
+  ],
+  "win.PHI": [
+   [
+    2935200,
+    10560,
+    "The Flyers win it!"
+   ]
+  ],
+  "team.PIT": [
+   [
+    2945760,
+    14880,
+    "The Penguins on the attack!"
+   ]
+  ],
+  "player.PIT": [
+   [
+    2960640,
+    13680,
+    "Here’s Sidney Crosby."
+   ]
+  ],
+  "win.PIT": [
+   [
+    2974320,
+    11520,
+    "The Penguins win it!"
+   ]
+  ],
+  "team.SJS": [
+   [
+    2985840,
+    11760,
+    "In come the Sharks!"
+   ]
+  ],
+  "player.SJS": [
+   [
+    2997600,
+    18480,
+    "Macklin Celebrini takes over."
+   ]
+  ],
+  "win.SJS": [
+   [
+    3016080,
+    9840,
+    "The Sharks win it!"
+   ]
+  ],
+  "team.SEA": [
+   [
+    3025920,
+    12960,
+    "The Kraken bring it in."
+   ]
+  ],
+  "player.SEA": [
+   [
+    3038880,
+    16080,
+    "On the stick of Matty Beniers."
+   ]
+  ],
+  "win.SEA": [
+   [
+    3054960,
+    11040,
+    "The Kraken win it!"
+   ]
+  ],
+  "team.STL": [
+   [
+    3066000,
+    12000,
+    "Here come the Blues!"
+   ]
+  ],
+  "player.STL": [
+   [
+    3078000,
+    12960,
+    "Robert Thomas has it."
+   ]
+  ],
+  "win.STL": [
+   [
+    3090960,
+    10800,
+    "The Blues win it!"
+   ]
+  ],
+  "team.TBL": [
+   [
+    3101760,
+    14640,
+    "The Lightning on the attack!"
+   ]
+  ],
+  "player.TBL": [
+   [
+    3116400,
+    12720,
+    "Here’s Brayden Point."
+   ]
+  ],
+  "win.TBL": [
+   [
+    3129120,
+    11280,
+    "The Lightning win it!"
+   ]
+  ],
+  "team.TOR": [
+   [
+    3140400,
+    15120,
+    "Here come the Maple Leafs!"
+   ]
+  ],
+  "player.TOR": [
+   [
+    3155520,
+    17280,
+    "Auston Matthews takes over."
+   ]
+  ],
+  "win.TOR": [
+   [
+    3172800,
+    12240,
+    "The Maple Leafs win it!"
+   ]
+  ],
+  "team.UTA": [
+   [
+    3185040,
+    12240,
+    "The Mammoth bring it in."
+   ]
+  ],
+  "player.UTA": [
+   [
+    3197280,
+    15600,
+    "On the stick of Clayton Keller."
+   ]
+  ],
+  "win.UTA": [
+   [
+    3212880,
+    11040,
+    "The Mammoth win it!"
+   ]
+  ],
+  "team.VAN": [
+   [
+    3223920,
+    12480,
+    "Here come the Canucks!"
+   ]
+  ],
+  "player.VAN": [
+   [
+    3236400,
+    14640,
+    "Elias Pettersson has it."
+   ]
+  ],
+  "win.VAN": [
+   [
+    3251040,
+    10080,
+    "The Canucks win it!"
+   ]
+  ],
+  "team.VGK": [
+   [
+    3261120,
+    17040,
+    "The Golden Knights on the attack!"
+   ]
+  ],
+  "player.VGK": [
+   [
+    3278160,
+    12240,
+    "Here’s Jack Eichel."
+   ]
+  ],
+  "win.VGK": [
+   [
+    3290400,
+    13440,
+    "The Golden Knights win it!"
+   ]
+  ],
+  "team.WSH": [
+   [
+    3303840,
+    12480,
+    "In come the Capitals!"
+   ]
+  ],
+  "player.WSH": [
+   [
+    3316320,
+    15360,
+    "Dylan Strome takes over."
+   ]
+  ],
+  "win.WSH": [
+   [
+    3331680,
+    11040,
+    "The Capitals win it!"
+   ]
+  ],
+  "team.WPG": [
+   [
+    3342720,
+    11760,
+    "The Jets bring it in."
+   ]
+  ],
+  "player.WPG": [
+   [
+    3354480,
+    16560,
+    "On the stick of Mark Scheifele."
+   ]
+  ],
+  "win.WPG": [
+   [
+    3371040,
+    9600,
+    "The Jets win it!"
+   ]
+  ]
+ },
+ "names": {
+  "ANA": [
+   "Ducks",
+   "Leo Carlsson"
+  ],
+  "BOS": [
+   "Bruins",
+   "Elias Lindholm"
+  ],
+  "BUF": [
+   "Sabres",
+   "Tage Thompson"
+  ],
+  "CGY": [
+   "Flames",
+   "Nazem Kadri"
+  ],
+  "CAR": [
+   "Hurricanes",
+   "Sebastian Aho"
+  ],
+  "CHI": [
+   "Blackhawks",
+   "Connor Bedard"
+  ],
+  "COL": [
+   "Avalanche",
+   "Nathan MacKinnon"
+  ],
+  "CBJ": [
+   "Blue Jackets",
+   "Sean Monahan"
+  ],
+  "DAL": [
+   "Stars",
+   "Roope Hintz"
+  ],
+  "DET": [
+   "Red Wings",
+   "Dylan Larkin"
+  ],
+  "EDM": [
+   "Oilers",
+   "Connor McDavid"
+  ],
+  "FLA": [
+   "Panthers",
+   "Aleksander Barkov"
+  ],
+  "LAK": [
+   "Kings",
+   "Anze Kopitar"
+  ],
+  "MIN": [
+   "Wild",
+   "Joel Eriksson Ek"
+  ],
+  "MTL": [
+   "Canadiens",
+   "Nick Suzuki"
+  ],
+  "NSH": [
+   "Predators",
+   "Steven Stamkos"
+  ],
+  "NJD": [
+   "Devils",
+   "Jack Hughes"
+  ],
+  "NYI": [
+   "Islanders",
+   "Bo Horvat"
+  ],
+  "NYR": [
+   "Rangers",
+   "Mika Zibanejad"
+  ],
+  "OTT": [
+   "Senators",
+   "Tim Stutzle"
+  ],
+  "PHI": [
+   "Flyers",
+   "Trevor Zegras"
+  ],
+  "PIT": [
+   "Penguins",
+   "Sidney Crosby"
+  ],
+  "SJS": [
+   "Sharks",
+   "Macklin Celebrini"
+  ],
+  "SEA": [
+   "Kraken",
+   "Matty Beniers"
+  ],
+  "STL": [
+   "Blues",
+   "Robert Thomas"
+  ],
+  "TBL": [
+   "Lightning",
+   "Brayden Point"
+  ],
+  "TOR": [
+   "Maple Leafs",
+   "Auston Matthews"
+  ],
+  "UTA": [
+   "Mammoth",
+   "Clayton Keller"
+  ],
+  "VAN": [
+   "Canucks",
+   "Elias Pettersson"
+  ],
+  "VGK": [
+   "Golden Knights",
+   "Jack Eichel"
+  ],
+  "WSH": [
+   "Capitals",
+   "Dylan Strome"
+  ],
+  "WPG": [
+   "Jets",
+   "Mark Scheifele"
+  ]
+ }
+}

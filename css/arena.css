@@ -67,3 +67,15 @@
  .music-deck { min-width:0; }
  #musicBtn { padding:0 .5rem; }
 }
+
+/* The hanging crest uses three studio views, each with its own framing. */
+:is(.shop-img,.pd-main,.pd-thumb,.co-thumb) img[src*="/print-"] {
+  inset:0; translate:none; width:100%; height:100%; object-fit:contain; background:#111c2b;
+}
+.shop-img img[src*="/print-"] { object-fit:cover; object-position:50% 62%; }
+#commBox[data-role="analyst"] { border-left-color:var(--acc); }
+#commBox[data-role="analyst"] b { color:var(--acc); }
+#commBox b { flex-shrink:0; }
+#commBox[hidden] { display:none; }
+.booth-preview { display:flex; flex-wrap:wrap; gap:.5rem; padding:.75rem 1rem; }
+.booth-preview .btn { font-size:1rem; padding:.6rem .9rem; }

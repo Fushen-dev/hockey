@@ -11,7 +11,7 @@ let store = null, loading = null;
 
 export function loadStore() {
   if (store) return Promise.resolve(store);
-  if (!loading) loading = fetch('merch/merch.json?v=ice2', { cache: 'no-cache' })
+  if (!loading) loading = fetch('merch/merch.json?v=booth1', { cache: 'no-cache' })
     .then(r => (r.ok ? r.json() : FALLBACK))
     .catch(() => FALLBACK)
     .then(d => (store = { ...FALLBACK, ...d, products: (d.products || []).filter(p => p && p.id && p.name) }));

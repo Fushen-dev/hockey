@@ -119,7 +119,7 @@ export const state = {
   home: 'TOR', away: 'MTL', mode: '5v5', diff: 'pro', periodLen: 120, cam: 'broadcast', rules: 'sim',
   penalties: true, icing: true, offside: true, fighting: true, injuries: false,
   homeUni: 'home', awayUni: 'away', arena: 'citadel', homeG: 0, awayG: 0,
-  muted: false, commOn: true, touchForce: false, bracket: null, bracketActive: false,
+  muted: false, commOn: true, commVol: .88, analysisOn: true, touchForce: false, bracket: null, bracketActive: false,
   puck: 'normal', ind: 1, reduceFlash: false, gameSpeed: 1, uiScale: 1, camShake: true,
   quality: 'high', musicVol: 0.6, sfxVol: 0.8, uiVol: 0.7, crowdVol: 0.7
 };

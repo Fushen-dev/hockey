@@ -4,12 +4,18 @@ A fan-made, console-style browser hockey game for GitHub Pages. It has a real-ti
 
 > **Fan project.** Not affiliated with or endorsed by the NHL, the NHLPA or EA. Team names, player names and colours are used for identification only. In-game team crests use original artwork. The store shows the supplied product photographs.
 
+## Broadcast update
+
+- Open **Settings → Audio → Preview commentary** to hear a sample. Adjust the commentary volume or switch off the replay analyst independently.
+- The 208 original calls in assets/booth use synthetic [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voices. They play locally after loading. The game picks clips in response to the play and gives goals priority over routine calls.
+- **Shop → CHEL Hanging Crest** shows three Blender renders of the supplied print. The colours illustrate a possible finish. The printable file stays private.
+
 ## Arena update
 
 - Use **Music** next to Shop for the [NHL 26 playlist](https://open.spotify.com/playlist/3MmcRDXnOcGUGCefCDwL39) and three stadium tracks. Spotify loads only after a selection. Open the provider link to keep listening when you leave the Music screen.
 - Use **Music → Set your tracks** to assign audio files to entrances, goals or whistles. Files stay in this browser using IndexedDB. Reset each cue to return to the house mix.
 - **Cam → End zone** looks up the ice. Up skates toward the far goal. The broadcast camera remains the default.
-- **Shop** lists one engraved coaster and a decal alongside the crest display. The mug and apple illustrate the products in use. Checkout stays disabled while payment links are blank.
+- **Shop** lists one engraved coaster and a decal alongside the hanging crest. The mug and apple illustrate the products in use. Checkout stays disabled while payment links are blank.
 
 ## Skater update
 

@@ -1,3 +1,4 @@
+import { loadBooth, updateBooth } from './commentary.js';
 import './screens/music.js';
 import { loadSkater } from './skater.js';
 import { TM, state } from './data.js';
@@ -55,6 +56,7 @@ const clock = () => { $('clock').textContent = new Date().toLocaleTimeString([],
 clock(); setInterval(clock, 15000);
 
 export function applySettings() {
+  updateBooth();
   setMenuVolumes({ music: state.musicVol, ui: state.uiVol, crowd: state.crowdVol });
   setStageQuality(state.quality);
   document.body.classList.toggle('reduce-motion', !!state.reduceFlash);
@@ -130,7 +132,9 @@ async function boot() {
   press.disabled = false;
   const start = () => {
     removeEventListener('keydown', onKey, true); removeEventListener('pointerdown', onPtr, true);
-    initMenuAudio(); applySettings(); startMusic(); uiSound('impact');
+    initMenuAudio(); applySettings();
+    if (state.commOn && !state.muted) loadBooth();
+    startMusic(); uiSound('impact');
     document.body.classList.add('ready');
     go('home', { tab: 0 }, { root: true });
   };

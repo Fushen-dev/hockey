@@ -24,6 +24,10 @@ server.listen(process.argv.includes('--serve')?8027:0,'127.0.0.1',async()=>{
  await p.waitForSelector('#bootPress:enabled',{timeout:90000})
  await p.keyboard.press('Enter')
  await p.waitForSelector('.tile'); await p.waitForTimeout(1500)
+ if(process.argv.includes('--booth')) {
+   await require('./booth-test.cjs')(p)
+   return
+ }
  if(process.argv.includes('--arena')) {
    await require('./arena-test.cjs')(p)
    return

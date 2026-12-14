@@ -162,7 +162,7 @@ register('credits', {
           h('section', {}, h('h5', {}, 'Phase 1 presentation'), h('p', {}, 'Menus, 3D stage, league & soundtrack built with Claude')),
           h('section', {}, h('h5', {}, '3D'), h('p', {}, 'Three.js r128 (MIT)')),
           h('section', {}, h('h5', {}, 'Type'), h('p', {}, 'Saira & Saira Condensed (SIL Open Font License)')),
-          h('section', {}, h('h5', {}, 'Music & sound'), h('p', {}, 'House mix with live Web Audio and traditional rink organ arrangements. Optional tracks play through Spotify.')),
+          h('section', {}, h('h5', {}, 'Music & sound'), h('p', {}, 'Original play-by-play and analysis voiced with Kokoro. House mix with rink organ. Optional tracks play through Spotify.')),
           h('section', {}, h('h5', {}, 'League'), h('p', {}, `${LEAGUE.name} — 32 clubs, rosters in js/rosters.js`))),
         h('div', { 'data-a': '' }, btn('Back to menu', () => go('home', {}, { root: true }), '', { key: 'home', ...(p.roadmap ? {} : { 'data-autofocus': '' }) }))),
       h('div', { style: { display: 'flex', flexDirection: 'column', minHeight: 0 } }, h('div', { class: 'kicker', style: { marginBottom: '.7rem' }, 'data-a': '' }, 'Development roadmap'), road)));
